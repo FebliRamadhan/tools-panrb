@@ -1,38 +1,132 @@
-# Your Everyday Tools
+# Tools PANRB
 
-> **Note — this repository is a clone.**
-> It was cloned from the original **Your Everyday Tools** project by [listyantidewi](https://github.com/listyantidewi1) and is not the upstream source.
-> Original source: https://github.com/listyantidewi1/your-everyday-tools (mirrors: [Codeberg](https://codeberg.org/listyantidewi/your-everyday-tools), [Bitbucket](https://bitbucket.org/your-everyday-tools/your-every-tools)).
-> All credit for the original work goes to the upstream author; changes made here are specific to this copy.
+Kumpulan 88 utilitas kerja sehari-hari (konversi dokumen, PDF, gambar, spreadsheet, teks, kalkulator, audio/video) untuk pegawai Kementerian PANRB, dalam satu aplikasi web. Semua Tool hanya bisa dipakai setelah masuk melalui SSO.
 
-A lightweight, self-hosted web app that bundles 89 everyday utilities into a single interface. Built with Python + Flask, zero JavaScript frameworks, and minimal CSS — no bloat, just tools.
+Dibangun dengan Python + Flask, tanpa framework JavaScript dan tanpa database.
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue)
-![Flask](https://img.shields.io/badge/Flask-3.x-green)
+> **Catatan: repositori ini adalah clone.**
+> Tools PANRB dikembangkan dari proyek sumber terbuka **Your Everyday Tools** karya [listyantidewi](https://github.com/listyantidewi1), dan bukan sumber aslinya.
+> Sumber asli: https://github.com/listyantidewi1/your-everyday-tools (mirror: [Codeberg](https://codeberg.org/listyantidewi/your-everyday-tools), [Bitbucket](https://bitbucket.org/your-everyday-tools/your-every-tools)).
+> Seluruh kredit atas karya asli milik penulis sumber; perubahan di sini (SSO, Landing Page, tampilan, terjemahan) khusus untuk salinan ini.
 
-See [CHANGELOG.md](CHANGELOG.md) for release history and recent fixes.
-
-**Mirrors** (pick whichever you prefer — same code, same branch):
-
-- Codeberg: https://codeberg.org/listyantidewi/your-everyday-tools
-- Bitbucket: https://bitbucket.org/your-everyday-tools/your-every-tools
-- GitHub: https://github.com/listyantidewi1/your-everyday-tools
+Lihat [CHANGELOG.md](CHANGELOG.md) untuk riwayat perubahan, [CONTEXT.md](CONTEXT.md) untuk istilah yang dipakai, dan [docs/adr/](docs/adr/) untuk keputusan arsitektur.
 
 ---
 
-## Screenshots
+## Cara kerja akses
 
-![Home Page](images/image1.png)
+| Siapa | Apa yang bisa dilihat |
+| --- | --- |
+| **Pengunjung** (belum masuk) | Hanya Landing Page di `/` |
+| **Pengguna** (sudah masuk lewat SSO, email `@menpan.go.id`) | Beranda di `/tools` dan semua Tool |
 
-![Tool Page](images/image2.png)
-
-![Tool Page](images/image3.png)
-
-![Tool Page](images/image4.png)
+- Masuk memakai SSO dengan OAuth2 Authorization Code + PKCE. Penukaran kode dilakukan di server.
+- Sesi disimpan di cookie bertanda tangan dan berakhir 8 jam setelah masuk. Tidak ada database.
+- Keluar mengakhiri sesi aplikasi dan sesi SSO.
+- Tanpa konfigurasi SSO, aplikasi tertutup: Landing Page tetap tampil, tetapi tidak ada yang bisa masuk.
+- Berkas yang diunggah diproses di memori atau folder sementara, lalu dibuang.
+- **Catatan Pemakaian** ditulis ke log: siapa memakai Tool apa dan kapan, tanpa nama atau isi berkas.
 
 ---
 
-## Features
+## Menjalankan di komputer sendiri
+
+Butuh Python 3.10 atau lebih baru.
+
+```bash
+git clone https://github.com/FebliRamadhan/tools-panrb.git
+cd tools-panrb
+
+python -m venv .venv
+source .venv/bin/activate        # Linux/macOS
+.venv\Scripts\activate           # Windows
+
+pip install -r requirements.txt
+
+cp .env.example .env             # lalu isi SECRET_KEY, atau nyalakan DEV_LOGIN
+python app.py
+```
+
+Buka **http://localhost:5002**.
+
+Sebelum client SSO terdaftar, isi `DEV_LOGIN=true` di `.env`. Landing Page akan menampilkan tombol "Masuk sebagai pengembang". Mode ini hanya aktif kalau `APP_URL` menunjuk ke `localhost` dan aplikasi dibuka dari `localhost`.
+
+Launcher `run.command` (macOS), `run.sh` (Linux), dan `run.bat` (Windows) membuat virtual environment, memasang dependensi, lalu menjalankan aplikasi. `.env` tetap harus diisi lebih dulu.
+
+### Dengan Docker
+
+```bash
+cp .env.example .env             # isi nilainya
+docker compose up -d --build
+```
+
+---
+
+## Konfigurasi
+
+Semua konfigurasi dibaca dari variabel lingkungan (atau berkas `.env`). Contoh lengkap ada di [.env.example](.env.example).
+
+| Variabel | Default | Keterangan |
+| --- | --- | --- |
+| `SECRET_KEY` | (wajib) | Kunci penanda tangan cookie sesi. Aplikasi menolak jalan kalau kosong, kecuali di mode pengembangan. |
+| `APP_URL` | `http://localhost:5002` | Alamat publik aplikasi. Menentukan alamat callback dan apakah cookie hanya dikirim lewat HTTPS. |
+| `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET` | (kosong) | Kredensial client SSO. Kalau kosong, semua Tool tertutup. |
+| `SSO_BASE_URL` | `https://auth.menpan.go.id` | Dasar untuk keempat endpoint SSO di bawah. |
+| `SSO_AUTHORIZE_URL`, `SSO_TOKEN_URL`, `SSO_USERINFO_URL`, `SSO_LOGOUT_URL` | turunan `SSO_BASE_URL` | Isi satu per satu kalau endpoint berada di host berbeda. |
+| `SSO_REDIRECT_URI` | `APP_URL` + `/callback` | Harus sama persis dengan yang didaftarkan di SSO. |
+| `SSO_SCOPES` | `openid profile email` | Scope yang diminta. |
+| `ALLOWED_EMAIL_DOMAINS` | `menpan.go.id` | Domain email yang boleh masuk, dipisah koma. |
+| `SESSION_HOURS` | `8` | Lama sesi sejak masuk. |
+| `DEV_LOGIN` | `false` | Mode pengembangan; hanya berlaku di `localhost`. |
+| `USAGE_LOG_FILE` | (kosong) | Berkas tambahan untuk Catatan Pemakaian. Tanpa ini, catatan hanya ke stderr. |
+| `TRUST_PROXY` | `false` | Nyalakan kalau aplikasi berada di belakang reverse proxy atau load balancer. |
+
+### Mendaftarkan client SSO
+
+Minta pengelola SSO mendaftarkan dua alamat callback:
+
+- produksi: `https://<alamat-aplikasi>/callback`
+- pengembangan: `http://localhost:5002/callback`
+
+Setelah itu isi `SSO_CLIENT_ID` dan `SSO_CLIENT_SECRET`. Jangan pernah meng-commit `.env`.
+
+### Format Catatan Pemakaian
+
+```
+2026-11-12 22:40:01,123 usage event=masuk user=nama@menpan.go.id tool=-
+2026-11-12 22:40:09,456 usage event=buka user=nama@menpan.go.id tool=/text/json-formatter
+2026-11-12 22:41:30,789 usage event=proses user=nama@menpan.go.id tool=/pdf/merge
+```
+
+`proses` dicatat untuk setiap pemrosesan yang berhasil di Tool yang bekerja di server. `buka` dicatat saat halaman Tool yang bekerja di browser dibuka.
+
+---
+
+## Produksi
+
+```bash
+pip install gunicorn
+gunicorn -w 4 -b 0.0.0.0:5002 --timeout 120 app:app
+```
+
+Jalankan di belakang HTTPS, isi `APP_URL` dengan alamat `https://`, dan nyalakan `TRUST_PROXY=true` bila memakai reverse proxy. Pastikan `DEV_LOGIN` tidak diisi.
+
+---
+
+## Pengujian
+
+```bash
+pip install pytest
+pytest
+```
+
+Pengujian alur masuk memakai SSO tiruan, bukan `auth.menpan.go.id` yang asli.
+
+---
+
+## Daftar Tool
+
+Nama dan deskripsi di antarmuka sudah berbahasa Indonesia. Tabel di bawah masih memakai nama Inggris dari proyek sumber.
 
 ### Document Conversion
 
@@ -179,54 +273,6 @@ See [CHANGELOG.md](CHANGELOG.md) for release history and recent fixes.
 
 ---
 
-## Quick Start
-
-### Easy start (recommended — no command line needed)
-
-Install [Python 3.10+](https://www.python.org/downloads/) once (on Windows, tick **"Add Python to PATH"** during install), then:
-
-| OS          | What to do                                                                                                                                               |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Windows** | Double-click `run.bat`                                                                                                                                   |
-| **macOS**   | Double-click `run.command`. First time only, open Terminal in this folder and run `chmod +x run.command` (macOS strips the executable bit on downloads). |
-| **Linux**   | `chmod +x run.sh && ./run.sh`                                                                                                                            |
-
-The launcher creates a virtual environment, installs dependencies, starts the server, and opens your browser automatically. Close the window to stop. Subsequent runs skip the setup step.
-
-### Simple Use (Dockerfile + docker-compose)
-
-Click [here](https://www.mediafire.com/file/3v1gug1h8gtd5pw/your-everyday-tools-simple-use.rar/file) and just double-click `start.bat` without the need to install the prerequisites.
-
-Credit: [SyahrulMuchtaram](https://x.com/SyahrulMuchtarm)
-
-### Manual install
-
-If you prefer full control:
-
-```bash
-# Clone the repository (pick any mirror — they track the same branch)
-git clone https://github.com/listyantidewi1/your-everyday-tools.git
-# or: git clone https://codeberg.org/listyantidewi/your-everyday-tools.git
-# or: git clone https://bitbucket.org/your-everyday-tools/your-every-tools.git
-# (Optional) SSH: git clone git@github.com:listyantidewi1/your-everyday-tools.git
-cd your-everyday-tools
-
-# Create a virtual environment (recommended)
-python -m venv venv
-source venv/bin/activate        # Linux/macOS
-venv\Scripts\activate           # Windows
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run
-python app.py
-```
-
-Open **http://localhost:5000** in your browser.
-
----
-
 ## Optional Dependencies
 
 The core app works out of the box with the main dependencies. Some features require additional packages that may need system-level libraries:
@@ -282,104 +328,35 @@ DXF files work out of the box once you install `ezdxf` and `matplotlib`. For **D
 
 ---
 
-## Project Structure
+## Struktur proyek
 
 ```
-your-everyday-tools/
-├── app.py                          # Flask app, tool registry, blueprint registration
-├── requirements.txt
-├── utils/
-│   └── file_utils.py               # Shared helpers (ZIP creation, file validation)
-├── routes/
-│   ├── convert_tools.py            # Document conversion endpoints
-│   ├── pdf_tools.py                # PDF manipulation endpoints
-│   ├── image_tools.py              # Image processing endpoints
-│   ├── text_tools.py               # Text & data tool page routes
-│   ├── calculator_tools.py         # Calculator page routes
-│   ├── qr_tools.py                 # QR code endpoints
-│   ├── security_tools.py           # Security tool page routes + file hash
-│   ├── spreadsheet_tools.py        # Excel / CSV / JSON workbook tools
-│   ├── dev_tools.py                # Developer utilities (UUID/JWT/UA/formatters/cron/jsonpath)
-│   ├── archive_tools.py            # ZIP create / extract / info
-│   └── media_tools.py              # FFmpeg-powered audio & video tools
+tools-panrb/
+├── app.py                 # Aplikasi Flask dan pendaftaran blueprint
+├── auth.py                # SSO, penjaga login, sesi, Catatan Pemakaian
+├── catalog.py             # Daftar Kategori dan Tool (nama Indonesia + Inggris)
+├── routes/                # Satu berkas per Kategori
+├── utils/file_utils.py
 ├── templates/
-│   ├── base.html                   # Main layout (sidebar + content area)
-│   ├── index.html                  # Home page with tool cards
-│   ├── upload_tool.html            # Universal template for all file-based tools
-│   └── tools/                      # Individual client-side tool templates
-│       ├── calculator.html
-│       ├── unit_converter.html
-│       ├── color_converter.html
-│       ├── percentage_calc.html
-│       ├── date_calc.html
-│       ├── timestamp_converter.html
-│       ├── number_base.html
-│       ├── pomodoro.html
-│       ├── json_formatter.html
-│       ├── csv_json.html
-│       ├── json_yaml.html
-│       ├── base64.html
-│       ├── url_encode.html
-│       ├── word_counter.html
-│       ├── markdown_preview.html
-│       ├── case_converter.html
-│       ├── text_diff.html
-│       ├── regex_tester.html
-│       ├── slug_generator.html
-│       ├── lorem_ipsum.html
-│       ├── password_generator.html
-│       └── hash_generator.html
-└── static/
-    ├── css/style.css               # All styles (~400 lines, no framework)
-    └── js/main.js                  # File upload, AJAX, sidebar, shared logic
-```
-
-### Architecture Notes
-
-- **One universal template** — `upload_tool.html` powers all 25+ server-side tools. Each route passes title, description, accepted file types, and form options as template variables. No per-tool template duplication.
-- **Client-side tools** (text utilities, calculators, security tools) run entirely in the browser with vanilla JavaScript — zero server round-trips.
-- **In-memory processing** — all file operations use `BytesIO`. No temporary files are written to disk.
-- **No CSS framework** — custom CSS with CSS Grid, Flexbox, and CSS custom properties. The only external resource is Bootstrap Icons via CDN (~100 KB) for the icon set.
-- **Graceful degradation** — heavy optional packages (`rembg`, `pyzbar`, `pdf2docx`, `pytesseract`) and external binaries (ODA File Converter, FFmpeg) are probed at import time via `importlib` / `shutil.which`. If missing, the affected tool shows a clear install instruction instead of crashing.
-
----
-
-## Configuration
-
-The app has sensible defaults. You can adjust these in `app.py`:
-
-| Setting              | Default  | Description                              |
-| -------------------- | -------- | ---------------------------------------- |
-| `MAX_CONTENT_LENGTH` | `100 MB` | Maximum upload file size                 |
-| `debug`              | `True`   | Flask debug mode (disable in production) |
-| `port`               | `5000`   | Server port                              |
-
----
-
-## Deployment
-
-For production use, run with a WSGI server instead of the built-in Flask server:
-
-```bash
-pip install gunicorn
-gunicorn -w 4 -b 0.0.0.0:8000 app:app
-```
-
-On Windows, use `waitress` instead:
-
-```bash
-pip install waitress
-waitress-serve --port=8000 app:app
+│   ├── landing.html       # Landing Page (Pengunjung)
+│   ├── index.html         # Beranda (Pengguna)
+│   ├── base.html          # Kerangka: sidebar, bilah atas, menu Pengguna
+│   ├── upload_tool.html   # Template bersama untuk Tool yang mengunggah berkas
+│   ├── _tool_header.html  # Judul dan deskripsi Tool dari katalog
+│   └── tools/             # Template Tool yang bekerja di browser
+├── static/
+│   ├── css/style.css      # Token warna, tema terang dan gelap
+│   ├── js/main.js
+│   ├── img/logo-panrb.png
+│   └── vendor/bootstrap-icons/   # Ikon disajikan dari server sendiri
+├── tests/
+├── docs/adr/
+└── CONTEXT.md
 ```
 
 ---
 
-## Support
+## Atribusi
 
-This project is free and always will be — no features are gated and there's no roadmap item that requires funding. If you've found it useful and want to send a tip as a thank-you, you can via **QRIS** (Indonesia's QR payment standard, also accepted across several ASEAN countries):
-
-<p align="center">
-  <img src="images/qris_new.png" alt="QRIS payment code" width="260">
-</p>
-
-Completely optional. Bug reports, suggestions, and pull requests are just as welcome — and free.
+- Proyek sumber: [Your Everyday Tools](https://github.com/listyantidewi1/your-everyday-tools) oleh listyantidewi.
+- Ikon: [Bootstrap Icons](https://icons.getbootstrap.com/) (lisensi MIT, lihat `static/vendor/bootstrap-icons/LICENSE`).

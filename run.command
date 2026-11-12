@@ -33,7 +33,7 @@ pip install --quiet --disable-pip-version-check -r requirements.txt
 
 echo
 echo "  ============================================================"
-echo "    EveryTools is starting at http://localhost:5000"
+echo "    Tools PANRB is starting at http://localhost:5002"
 echo "    Your browser will open automatically in a moment."
 echo "    Press Ctrl+C in this window to stop the server."
 echo "  ============================================================"
@@ -43,9 +43,9 @@ echo
 (
     sleep 2
     if command -v open >/dev/null 2>&1; then
-        open http://localhost:5000
+        open http://localhost:5002
     elif command -v xdg-open >/dev/null 2>&1; then
-        xdg-open http://localhost:5000
+        xdg-open http://localhost:5002
     fi
 ) &
 

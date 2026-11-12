@@ -45,13 +45,13 @@ if errorlevel 1 (
 
 echo.
 echo   ============================================================
-echo     EveryTools is starting at http://localhost:5000
+echo     Tools PANRB is starting at http://localhost:5002
 echo     Your browser will open automatically in a moment.
 echo     Close this window to stop the server.
 echo   ============================================================
 echo.
 
-start "" cmd /c "timeout /t 2 /nobreak >nul && start http://localhost:5000"
+start "" cmd /c "timeout /t 2 /nobreak >nul && start http://localhost:5002"
 python app.py
 
 pause

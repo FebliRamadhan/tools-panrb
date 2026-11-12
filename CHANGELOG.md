@@ -2,6 +2,29 @@
 
 All notable changes to **Your Everyday Tools** are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project loosely follows [Semantic Versioning](https://semver.org/).
 
+## [Tools PANRB 1.0.0] — 2026-11-12
+
+Mulai dari sini proyek ini menjadi **Tools PANRB**, salinan Your Everyday Tools untuk Kementerian PANRB. Entri di bawah bagian ini adalah riwayat proyek sumber.
+
+### Ditambahkan
+- **Login SSO** (OAuth2 Authorization Code + PKCE) untuk semua Tool, dibatasi domain email (`ALLOWED_EMAIL_DOMAINS`, default `menpan.go.id`). Sesi 8 jam di cookie bertanda tangan, tanpa database.
+- **Landing Page** publik di `/` dan **Beranda** di `/tools` dengan pencarian Tool dua bahasa.
+- **Catatan Pemakaian** di log: masuk, keluar, pembukaan Tool browser, dan pemrosesan di Tool server.
+- Mode pengembangan (`DEV_LOGIN`) yang hanya berlaku di `localhost`.
+- Tema gelap mengikuti pengaturan perangkat; ikon disajikan dari server sendiri.
+- `CONTEXT.md` (glosarium) dan ADR pertama.
+
+### Diubah
+- Nama menjadi **Tools PANRB**; kerangka antarmuka, nama Kategori, serta nama dan deskripsi Tool berbahasa Indonesia.
+- Warna aksen mengikuti merah logo PANRB; teks dasar 16px.
+- Zona unggah tetap terlihat setelah berkas dipilih dan menolak jenis berkas yang tidak didukung.
+- Tool dua panel memakai lebar penuh; sidebar di layar sempit bisa ditutup dengan tombol dan Escape.
+- Kalkulator tidak lagi menangkap tombol keyboard saat fokus berada di kontrol lain.
+- `python app.py` tidak lagi menyalakan mode debug kecuali `FLASK_DEBUG=1`.
+
+### Dihapus
+- Tangkapan layar lama dan gambar QRIS donasi milik proyek sumber.
+
 ## [0.5.0] — 2026-04-20
 
 ### Added — 10 new tools across 6 categories
