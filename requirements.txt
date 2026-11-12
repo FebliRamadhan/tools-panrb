@@ -14,6 +14,7 @@ xlrd
 sqlparse
 croniter
 jsonpath-ng
+python-dotenv
 
 # Optional (app works without these, shows install message if missing)
 rembg[cpu]

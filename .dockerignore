@@ -9,3 +9,9 @@ Dockerfile
 docker-compose.yml
 .dockerignore
 *.md
+.env
+.venv
+venv
+tests
+docs
+*.log
