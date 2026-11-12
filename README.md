@@ -1,5 +1,10 @@
 # Your Everyday Tools
 
+> **Note — this repository is a clone.**
+> It was cloned from the original **Your Everyday Tools** project by [listyantidewi](https://github.com/listyantidewi1) and is not the upstream source.
+> Original source: https://github.com/listyantidewi1/your-everyday-tools (mirrors: [Codeberg](https://codeberg.org/listyantidewi/your-everyday-tools), [Bitbucket](https://bitbucket.org/your-everyday-tools/your-every-tools)).
+> All credit for the original work goes to the upstream author; changes made here are specific to this copy.
+
 A lightweight, self-hosted web app that bundles 89 everyday utilities into a single interface. Built with Python + Flask, zero JavaScript frameworks, and minimal CSS — no bloat, just tools.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue)
