@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Markdown Preview - EveryTools{% endblock %}
-{% block top_title %}Markdown Preview{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>Markdown Preview</h1>
-        <p>Write Markdown and see the HTML preview live</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="split-pane">
         <div class="pane">
             <div class="pane-header"><span>Markdown</span></div>

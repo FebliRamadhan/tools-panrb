@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Base64 Encode/Decode - EveryTools{% endblock %}
-{% block top_title %}Base64{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>Base64 Encode / Decode</h1>
-        <p>Encode text to Base64 or decode Base64 to text</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="split-pane">
         <div class="pane">
             <div class="pane-header">

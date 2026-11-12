@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}JWT Decoder - EveryTools{% endblock %}
-{% block top_title %}JWT Decoder{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>JWT Decoder</h1>
-        <p>Decode header and payload of a JSON Web Token. Signatures are NOT verified — do not trust decoded content without verification.</p>
-    </div>
+    {% include "_tool_header.html" %}
 
     <div class="form-group">
         <label for="jwt-input">Paste JWT</label>

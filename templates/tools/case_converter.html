@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Case Converter - EveryTools{% endblock %}
-{% block top_title %}Case Converter{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>Case Converter</h1>
-        <p>Convert text between different cases</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="form-group">
         <label for="case-input">Input Text</label>
         <textarea id="case-input" class="text-input" rows="4" placeholder="Type or paste your text here..." oninput="convertAll()"></textarea>

@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}JS Formatter - EveryTools{% endblock %}
-{% block top_title %}JS Formatter{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>JavaScript Formatter</h1>
-        <p>Basic beautification and minification. For complex code, use a full tool like Prettier.</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="split-pane">
         <div class="pane">
             <div class="pane-header">

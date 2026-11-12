@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tools PANRB</title>
+    <meta name="description" content="Kumpulan utilitas kerja sehari-hari untuk pegawai Kementerian PANRB.">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo-panrb.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="landing">
+{% macro login_action(size='') %}
+    {% if sso_configured %}
+    <a class="btn btn-primary {{ size }}" href="{{ url_for('login', next=next_url) if next_url else url_for('login') }}">
+        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Masuk dengan SSO
+    </a>
+    {% else %}
+    <button type="button" class="btn btn-primary {{ size }}" disabled aria-describedby="sso-missing">
+        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Masuk dengan SSO
+    </button>
+    {% endif %}
+{% endmacro %}
+
+<div class="landing-wrap">
+    <header class="landing-nav">
+        <a href="{{ url_for('landing') }}" class="brand">
+            <img src="{{ url_for('static', filename='img/logo-panrb.png') }}" alt="">
+            <span>Tools <span class="brand-accent">PANRB</span></span>
+        </a>
+        {{ login_action() }}
+    </header>
+
+    <main>
+        <section class="hero">
+            <div>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'error' if category == 'error' else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">
+                    <i class="bi {{ 'bi-exclamation-octagon-fill' if category == 'error' else 'bi-info-circle-fill' }}" aria-hidden="true"></i>
+                    <span>{% if category == 'error' %}<strong>Tidak bisa masuk.</strong> {% endif %}{{ message }}</span>
+                </div>
+                {% endfor %}
+                {% endwith %}
+
+                <span class="hero-eyebrow"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Khusus pegawai Kementerian PANRB</span>
+                <h1>Perkakas kerja harian, dalam <span class="brand-accent">satu tempat</span>.</h1>
+                <p class="hero-lead">
+                    Gabung dan kompres PDF, ubah format dokumen dan gambar, olah spreadsheet,
+                    dan puluhan utilitas lain. Cukup masuk dengan akun SSO Anda.
+                </p>
+                <div class="hero-actions">
+                    {{ login_action('btn-lg') }}
+                    {% if dev_login %}
+                    <form method="post" action="{{ url_for('dev_login') }}">
+                        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+                        <button type="submit" class="btn btn-ghost btn-lg">
+                            <i class="bi bi-bug-fill" aria-hidden="true"></i> Masuk sebagai pengembang
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% if not sso_configured %}
+                <p class="hero-hint" id="sso-missing">
+                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                    SSO belum dikonfigurasi di server ini, jadi tombol masuk belum aktif. Hubungi pengelola aplikasi.
+                </p>
+                {% elif dev_login %}
+                <p class="hero-hint">Mode pengembangan aktif: tombol kedua hanya muncul di localhost.</p>
+                {% else %}
+                <p class="hero-hint">Gunakan akun {% for d in allowed_domains %}<strong>@{{ d }}</strong>{{ ", " if not loop.last }}{% endfor %}.</p>
+                {% endif %}
+            </div>
+
+            <div class="hero-card">
+                <img class="hero-logo" src="{{ url_for('static', filename='img/logo-panrb.png') }}"
+                     alt="Logo Kementerian Pendayagunaan Aparatur Negara dan Reformasi Birokrasi">
+                <div class="hero-stats">
+                    <div class="hero-stat"><b>{{ tool_count }}</b><span>Tool</span></div>
+                    <div class="hero-stat"><b>{{ tool_categories|length }}</b><span>Kategori</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="landing-section" aria-labelledby="isi-title">
+            <h2 id="isi-title">Apa saja isinya</h2>
+            <p class="section-lead">Semua Tool terbuka setelah Anda masuk.</p>
+            <div class="cat-grid">
+                {% for cat in tool_categories %}
+                <div class="cat-card">
+                    <div class="cat-card-head">
+                        <i class="bi {{ cat.icon }}" aria-hidden="true"></i>
+                        <h3>{{ cat.name }}</h3>
+                        <span class="count">{{ cat.tools|length }} Tool</span>
+                    </div>
+                    <p>{% for tool in cat.tools[:3] %}{{ tool.name }}{{ ", " if not loop.last }}{% endfor %}{% if cat.tools|length > 3 %}, dan lainnya{% endif %}.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="landing-section" aria-labelledby="janji-title">
+            <h2 id="janji-title">Yang perlu Anda tahu sebelum masuk</h2>
+            <p class="section-lead">Tiga hal tentang cara aplikasi ini memperlakukan berkas dan data Anda.</p>
+            <div class="promise-grid">
+                <div class="promise">
+                    <i class="bi bi-file-earmark-x-fill" aria-hidden="true"></i>
+                    <div>
+                        <h3>Berkas tidak disimpan</h3>
+                        <p>Berkas yang Anda unggah diproses lalu langsung dibuang. Tidak ada salinan yang tertinggal di server.</p>
+                    </div>
+                </div>
+                <div class="promise">
+                    <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
+                    <div>
+                        <h3>Hanya untuk pegawai</h3>
+                        <p>Akses dibatasi untuk akun SSO dengan email {% for d in allowed_domains %}@{{ d }}{{ ", " if not loop.last }}{% endfor %}.</p>
+                    </div>
+                </div>
+                <div class="promise">
+                    <i class="bi bi-journal-text" aria-hidden="true"></i>
+                    <div>
+                        <h3>Pemakaian dicatat</h3>
+                        <p>Aplikasi mencatat siapa memakai Tool apa dan kapan. Nama dan isi berkas tidak pernah dicatat.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="landing-footer">
+        <span>Kementerian Pendayagunaan Aparatur Negara dan Reformasi Birokrasi</span>
+        <span>Dikembangkan dari proyek sumber terbuka
+            <a href="https://github.com/listyantidewi1/your-everyday-tools" rel="noopener">Your Everyday Tools</a>.</span>
+    </footer>
+</div>
+</body>
+</html>

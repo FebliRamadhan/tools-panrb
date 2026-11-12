@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ title }} - EveryTools{% endblock %}
-{% block top_title %}{{ title }}{% endblock %}
 
 {% block content %}
 <div class="tool-page">
-    <div class="tool-header">
-        <h1>{{ title }}</h1>
-        <p>{{ description }}</p>
-    </div>
+    {% include "_tool_header.html" %}
 
     {% if notes %}
     <div class="tool-notes">
@@ -18,20 +13,21 @@
     <form id="tool-form" data-endpoint="{{ endpoint }}">
         {% if text_input %}
         <div class="form-group">
-            <label for="text-input">{{ text_label|default('Enter text') }}</label>
+            <label for="text-input">{{ text_label|default('Masukkan teks') }}</label>
             <textarea id="text-input" name="text" class="text-input" rows="4"
-                placeholder="{{ text_placeholder|default('Type or paste here...') }}"></textarea>
+                placeholder="{{ text_placeholder|default('Ketik atau tempel di sini...') }}"></textarea>
         </div>
         {% else %}
         <div class="upload-zone" id="upload-zone">
             <input type="file" id="file-input" name="files"
                 accept="{{ accept }}" {{ 'multiple' if multiple }}
-                aria-label="Choose file{{ 's' if multiple }}">
+                aria-label="Pilih berkas"
+                data-label-add="{{ 'Tambah berkas lagi' if multiple else 'Ganti berkas' }}">
             <div class="upload-prompt" id="upload-prompt">
                 <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
-                <p>Drag &amp; drop file{{ 's' if multiple }} here</p>
-                <span>or click to browse</span>
-                {% if accept %}<small>Accepted: {{ accept }}</small>{% endif %}
+                <p id="upload-title" data-default="Seret berkas ke sini">Seret berkas ke sini</p>
+                <span id="upload-sub">atau klik untuk memilih{{ ' (boleh lebih dari satu)' if multiple }}</span>
+                {% if accept %}<small>Format yang diterima: {{ accept }}</small>{% endif %}
             </div>
         </div>
         <div class="file-list" id="file-list"></div>
@@ -82,7 +78,7 @@
                 <label class="checkbox-label">
                     <input type="checkbox" id="opt-{{ opt.name }}" name="{{ opt.name }}"
                         {{ 'checked' if opt.default }}>
-                    <span>{{ opt.check_label|default('Enable') }}</span>
+                    <span>{{ opt.check_label|default('Aktifkan') }}</span>
                 </label>
 
                 {% elif opt.type == 'range' %}
@@ -112,9 +108,9 @@
         {% endif %}
 
         <button type="submit" class="btn btn-primary" id="submit-btn">
-            <span class="btn-text">{{ button_text|default('Process') }}</span>
+            <span class="btn-text">{{ button_text|default('Proses') }}</span>
             <span class="btn-loading" style="display:none">
-                <i class="bi bi-arrow-repeat spin" aria-hidden="true"></i> Processing...
+                <i class="bi bi-arrow-repeat spin" aria-hidden="true"></i> Memproses...
             </span>
         </button>
     </form>
@@ -122,22 +118,22 @@
     <div id="result-area" class="result-area" style="display:none">
         <div id="result-success" class="result-success" style="display:none">
             <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-            <span id="result-message">Done!</span>
+            <span id="result-message">Selesai!</span>
             <a id="download-btn" class="btn btn-success" download>
-                <i class="bi bi-download"></i> Download
+                <i class="bi bi-download" aria-hidden="true"></i> Unduh
             </a>
             <div id="result-preview" style="display:none"></div>
         </div>
         <div id="result-text" class="result-text-box" style="display:none">
             <div class="result-text-header">
-                <span>Result</span>
-                <button type="button" class="btn btn-small" onclick="copyResult()"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button>
+                <span>Hasil</span>
+                <button type="button" class="btn btn-small" onclick="copyResult()"><i class="bi bi-clipboard" aria-hidden="true"></i> Salin</button>
             </div>
             <pre id="result-text-content"></pre>
         </div>
         <div id="result-error" class="result-error" style="display:none">
-            <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
-            <span id="error-message"></span>
+            <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+            <span><strong>Gagal.</strong> <span id="error-message"></span></span>
         </div>
     </div>
 </div>

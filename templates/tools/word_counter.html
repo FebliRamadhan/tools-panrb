@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Word Counter - EveryTools{% endblock %}
-{% block top_title %}Word Counter{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>Word Counter</h1>
-        <p>Count words, characters, sentences, and paragraphs</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="pane" style="margin-bottom:1rem">
         <div class="pane-body">
             <textarea id="wc-input" aria-label="Text to count" style="min-height:200px" placeholder="Type or paste your text here..." oninput="countWords()"></textarea>

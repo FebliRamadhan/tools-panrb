@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}SQL Formatter - EveryTools{% endblock %}
-{% block top_title %}SQL Formatter{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>SQL Formatter</h1>
-        <p>Format SQL statements with proper indentation and keyword casing</p>
-    </div>
+    {% include "_tool_header.html" %}
 
     <div style="display:flex;gap:.5rem;margin-bottom:.6rem;flex-wrap:wrap;align-items:center">
         <label>Keyword case:

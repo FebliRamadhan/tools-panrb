@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Calculator - EveryTools{% endblock %}
-{% block top_title %}Calculator{% endblock %}
 
 {% block content %}
 <div class="client-tool" style="max-width:360px">
-    <div class="tool-header">
-        <h1>Calculator</h1>
-        <p>Basic and scientific calculator</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="calc-display">
         <div class="calc-expression" id="calc-expr">&nbsp;</div>
         <div class="calc-result" id="calc-result">0</div>
@@ -121,10 +116,15 @@ function sciOp(op) {
 }
 
 document.addEventListener("keydown", e => {
+    // Jangan tangkap tombol saat Pengguna mengetik atau menekan kontrol lain.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName)) return;
+    if (document.getElementById("sidebar").classList.contains("open")) return;
     if (e.key >= "0" && e.key <= "9" || e.key === ".") appendNum(e.key);
     else if (["+", "-", "*", "/", "%"].includes(e.key)) appendOp(e.key);
     else if (e.key === "Enter" || e.key === "=") calculate();
-    else if (e.key === "Backspace") backspace();
+    else if (e.key === "Backspace") { e.preventDefault(); backspace(); }
     else if (e.key === "Escape") clearCalc();
 });
 </script>

@@ -7,14 +7,25 @@ function toggleCategory(btn) {
 }
 
 function openSidebar() {
-    document.getElementById("sidebar").classList.add("open");
+    const sidebar = document.getElementById("sidebar");
+    sidebar.classList.add("open");
     document.getElementById("overlay").classList.add("open");
+    document.body.classList.add("nav-open");
+    sidebar.querySelector(".sidebar-close")?.focus();
 }
 
 function closeSidebar() {
-    document.getElementById("sidebar").classList.remove("open");
+    const sidebar = document.getElementById("sidebar");
+    if (!sidebar.classList.contains("open")) return;
+    sidebar.classList.remove("open");
     document.getElementById("overlay").classList.remove("open");
+    document.body.classList.remove("nav-open");
+    document.getElementById("menu-btn")?.focus();
 }
+
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeSidebar();
+});
 
 // Highlight active nav item & auto-open its category
 document.addEventListener("DOMContentLoaded", () => {
@@ -63,14 +74,41 @@ function initUploadZone() {
     });
 }
 
+// Cocokkan berkas dengan atribut accept (".pdf,.docx", "image/*", "image/png").
+function matchesAccept(file, accept) {
+    const rules = (accept || "").split(",").map(r => r.trim().toLowerCase()).filter(Boolean);
+    if (rules.length === 0) return true;
+    const name = file.name.toLowerCase();
+    const type = (file.type || "").toLowerCase();
+    return rules.some(rule => {
+        if (rule.startsWith(".")) return name.endsWith(rule);
+        if (rule.endsWith("/*")) return type.startsWith(rule.slice(0, -1));
+        return type === rule;
+    });
+}
+
 function addFiles(fileList) {
     const input = document.getElementById("file-input");
     const isMultiple = input && input.hasAttribute("multiple");
+    const accept = input ? input.getAttribute("accept") : "";
+
+    const incoming = Array.from(fileList);
+    const accepted = incoming.filter(f => matchesAccept(f, accept));
+    const rejected = incoming.length - accepted.length;
+    if (rejected > 0) {
+        showToast(
+            rejected === 1 && incoming.length === 1
+                ? "Jenis berkas ini tidak didukung Tool ini."
+                : rejected + " berkas dilewati karena jenisnya tidak didukung.",
+            "error"
+        );
+    }
+    if (accepted.length === 0) return;
 
     if (isMultiple) {
-        selectedFiles.push(...Array.from(fileList));
+        selectedFiles.push(...accepted);
     } else {
-        selectedFiles = [fileList[0]];
+        selectedFiles = [accepted[0]];
     }
     renderFileList();
 }
@@ -82,15 +120,22 @@ function removeFile(idx) {
 
 function renderFileList() {
     const list = document.getElementById("file-list");
-    const prompt = document.getElementById("upload-prompt");
+    const zone = document.getElementById("upload-zone");
+    const title = document.getElementById("upload-title");
+    const sub = document.getElementById("upload-sub");
+    const input = document.getElementById("file-input");
     if (!list) return;
 
-    if (selectedFiles.length === 0) {
-        list.innerHTML = "";
-        if (prompt) prompt.style.display = "";
+    // Zona tetap terlihat: saat ada berkas ia mengecil menjadi baris "tambah/ganti berkas".
+    const hasFiles = selectedFiles.length > 0;
+    if (zone) zone.classList.toggle("has-files", hasFiles);
+    if (title) title.textContent = hasFiles ? (input?.dataset.labelAdd || "Ganti berkas") : title.dataset.default;
+    if (sub) sub.hidden = hasFiles;
+
+    if (!hasFiles) {
+        list.replaceChildren();
         return;
     }
-    if (prompt) prompt.style.display = "none";
 
     // Built with DOM nodes (not innerHTML) so file names are never parsed as HTML.
     list.replaceChildren(...selectedFiles.map((f, i) => {
@@ -108,7 +153,7 @@ function renderFileList() {
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "remove-file";
-        remove.setAttribute("aria-label", `Remove ${f.name}`);
+        remove.setAttribute("aria-label", `Hapus ${f.name}`);
         remove.textContent = "\u00d7";
         remove.addEventListener("click", () => removeFile(i));
 
@@ -142,11 +187,11 @@ function initToolForm() {
         // Validate: either files or text input required
         const textInput = form.querySelector("textarea[name='text']");
         if (!textInput && selectedFiles.length === 0) {
-            showError("Please select a file first.");
+            showError("Pilih berkas terlebih dahulu.");
             return;
         }
         if (textInput && !textInput.value.trim()) {
-            showError("Please enter some text.");
+            showError("Isi teksnya terlebih dahulu.");
             return;
         }
 
@@ -166,7 +211,7 @@ function initToolForm() {
             const resp = await fetch(endpoint, { method: "POST", body: formData });
 
             if (!resp.ok) {
-                let msg = "Processing failed.";
+                let msg = "Pemrosesan gagal.";
                 try {
                     const json = await resp.json();
                     msg = json.error || msg;
@@ -204,7 +249,7 @@ function initToolForm() {
                 }
             }
         } catch (err) {
-            showError("Network error: " + err.message);
+            showError("Gangguan jaringan: " + err.message);
         } finally {
             if (btnText) btnText.style.display = "";
             if (btnLoad) btnLoad.style.display = "none";
@@ -221,7 +266,7 @@ function showError(msg) {
     const errEl = document.getElementById("result-error");
     errEl.style.display = "flex";
     document.getElementById("error-message").textContent = msg;
-    announce("Error: " + msg);
+    announce("Gagal: " + msg);
 }
 
 function showFileResult(url, filename, isImage) {
@@ -232,7 +277,7 @@ function showFileResult(url, filename, isImage) {
 
     const success = document.getElementById("result-success");
     success.style.display = "flex";
-    document.getElementById("result-message").textContent = "File ready!";
+    document.getElementById("result-message").textContent = "Berkas siap!";
 
     const btn = document.getElementById("download-btn");
     btn.href = url;
@@ -240,13 +285,13 @@ function showFileResult(url, filename, isImage) {
     const icon = document.createElement("i");
     icon.className = "bi bi-download";
     icon.setAttribute("aria-hidden", "true");
-    btn.replaceChildren(icon, " Download " + filename);
-    announce("File ready: " + filename);
+    btn.replaceChildren(icon, " Unduh " + filename);
+    announce("Berkas siap: " + filename);
 
     const preview = document.getElementById("result-preview");
     if (isImage) {
         preview.style.display = "block";
-        preview.innerHTML = `<img src="${url}" alt="Preview">`;
+        preview.innerHTML = `<img src="${url}" alt="Pratinjau hasil">`;
     } else {
         preview.style.display = "none";
     }
@@ -262,7 +307,7 @@ function showTextResult(text) {
     if (textBox) {
         textBox.style.display = "block";
         document.getElementById("result-text-content").textContent = text;
-        announce("Result ready.");
+        announce("Hasil siap.");
     }
 }
 
@@ -303,16 +348,16 @@ document.addEventListener("click", e => {
 async function copyWithFeedback(text, btn) {
     btn = btn || lastActivatedBtn;
     if (text === undefined || text === null || text === "") {
-        showToast("Nothing to copy yet.", "error");
+        showToast("Belum ada yang bisa disalin.", "error");
         return false;
     }
     try {
         await navigator.clipboard.writeText(text);
     } catch (err) {
-        showToast("Could not copy to clipboard.", "error");
+        showToast("Tidak bisa menyalin ke papan klip.", "error");
         return false;
     }
-    showToast("Copied to clipboard");
+    showToast("Tersalin ke papan klip");
     if (btn) {
         const icon = btn.querySelector("i.bi-clipboard, i.bi-check-lg");
         btn.classList.add("is-copied");

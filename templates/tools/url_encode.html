@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}URL Encode/Decode - EveryTools{% endblock %}
-{% block top_title %}URL Encode{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>URL Encode / Decode</h1>
-        <p>Encode or decode URL components</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="split-pane">
         <div class="pane">
             <div class="pane-header">

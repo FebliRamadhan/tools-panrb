@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Text Diff - EveryTools{% endblock %}
-{% block top_title %}Text Diff{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>Text Diff</h1>
-        <p>Compare two texts and see the differences</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="split-pane">
         <div class="pane">
             <div class="pane-header"><span>Original</span></div>
@@ -32,12 +27,12 @@
 .diff-view { font-family: "Consolas","Monaco",monospace; font-size: .85rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: auto; max-height: 500px; }
 .diff-line { padding: .15rem .6rem; white-space: pre-wrap; word-break: break-word; display: flex; }
 .diff-num { color: var(--text-light); min-width: 3rem; text-align: right; padding-right: .6rem; user-select: none; flex-shrink: 0; }
-.diff-add { background: #d4edda; }
-.diff-del { background: #f8d7da; }
+.diff-add { background: var(--add-soft); }
+.diff-del { background: var(--del-soft); }
 .diff-ctx { background: var(--surface); }
 .diff-hdr { background: var(--bg); color: var(--text-light); font-weight: 600; padding: .3rem .6rem; }
 .diff-stats { font-size: .85rem; margin-bottom: .5rem; }
-.diff-stats .add { color: #28a745; font-weight: 600; }
+.diff-stats .add { color: var(--success); font-weight: 600; }
 .diff-stats .del { color: var(--danger); font-weight: 600; }
 </style>
 <script>

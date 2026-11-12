@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Percentage Calculator - EveryTools{% endblock %}
-{% block top_title %}Percentage Calculator{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>Percentage Calculator</h1>
-        <p>Quick percentage calculations</p>
-    </div>
+    {% include "_tool_header.html" %}
 
     <div class="calc-section">
         <h3>What is X% of Y?</h3>
