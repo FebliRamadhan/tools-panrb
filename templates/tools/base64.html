@@ -15,17 +15,17 @@
                 <button class="btn btn-small" onclick="encodeB64()">Encode &rarr;</button>
             </div>
             <div class="pane-body">
-                <textarea id="b64-text" placeholder="Enter text to encode..."></textarea>
+                <textarea aria-label="Text" id="b64-text" placeholder="Enter text to encode..."></textarea>
             </div>
         </div>
         <div class="pane">
             <div class="pane-header">
                 <button class="btn btn-small" onclick="decodeB64()">&larr; Decode</button>
                 <span>Base64</span>
-                <button class="btn btn-small" onclick="navigator.clipboard.writeText(document.getElementById('b64-encoded').value)"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyWithFeedback(document.getElementById('b64-encoded').value)" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div class="pane-body">
-                <textarea id="b64-encoded" placeholder="Enter Base64 to decode..."></textarea>
+                <textarea aria-label="Text" id="b64-encoded" placeholder="Enter Base64 to decode..."></textarea>
             </div>
         </div>
     </div>

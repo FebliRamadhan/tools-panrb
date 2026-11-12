@@ -10,16 +10,16 @@
     </div>
     <div style="display:flex;gap:.5rem;margin-bottom:1rem;align-items:flex-end">
         <div class="form-group" style="flex:1;margin-bottom:0">
-            <label>Regular Expression</label>
+            <label for="regex-pattern">Regular Expression</label>
             <input type="text" id="regex-pattern" placeholder="e.g. \b\w+@\w+\.\w+\b" oninput="testRegex()">
         </div>
         <div class="form-group" style="width:100px;margin-bottom:0">
-            <label>Flags</label>
+            <label for="regex-flags">Flags</label>
             <input type="text" id="regex-flags" value="gi" placeholder="gi" oninput="testRegex()" style="width:100%">
         </div>
     </div>
     <div class="form-group">
-        <label>Test String</label>
+        <label for="regex-input">Test String</label>
         <textarea id="regex-input" class="text-input" rows="5" placeholder="Enter text to test against..." oninput="testRegex()"></textarea>
     </div>
     <div id="regex-error" style="color:var(--danger);font-size:.85rem;margin-bottom:.5rem"></div>

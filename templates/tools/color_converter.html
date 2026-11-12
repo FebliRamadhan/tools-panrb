@@ -10,34 +10,34 @@
     </div>
     <div class="color-preview" id="color-preview"></div>
     <div class="form-group" style="margin-bottom:1rem">
-        <label>Color Picker</label>
+        <label for="color-picker">Color Picker</label>
         <input type="color" id="color-picker" value="#4361ee" onchange="fromPicker()" style="width:60px;height:36px;padding:2px;cursor:pointer">
     </div>
     <div class="color-inputs">
         <div class="form-group">
-            <label>HEX</label>
+            <label for="c-hex">HEX</label>
             <input type="text" id="c-hex" value="#4361ee" oninput="fromHex()">
         </div>
         <div class="form-group">
-            <label>RGB</label>
-            <div style="display:flex;gap:.3rem">
-                <input type="number" id="c-r" min="0" max="255" value="67" oninput="fromRGB()" placeholder="R" style="width:33%">
-                <input type="number" id="c-g" min="0" max="255" value="97" oninput="fromRGB()" placeholder="G" style="width:33%">
-                <input type="number" id="c-b" min="0" max="255" value="238" oninput="fromRGB()" placeholder="B" style="width:33%">
+            <span class="group-label" id="lbl-rgb">RGB</span>
+            <div role="group" aria-labelledby="lbl-rgb" style="display:flex;gap:.3rem">
+                <input type="number" id="c-r" aria-label="Red" min="0" max="255" value="67" oninput="fromRGB()" placeholder="R" style="width:33%">
+                <input type="number" id="c-g" aria-label="Green" min="0" max="255" value="97" oninput="fromRGB()" placeholder="G" style="width:33%">
+                <input type="number" id="c-b" aria-label="Blue" min="0" max="255" value="238" oninput="fromRGB()" placeholder="B" style="width:33%">
             </div>
         </div>
         <div class="form-group">
-            <label>HSL</label>
-            <div style="display:flex;gap:.3rem">
-                <input type="number" id="c-h" min="0" max="360" value="229" oninput="fromHSL()" placeholder="H" style="width:33%">
-                <input type="number" id="c-s" min="0" max="100" value="82" oninput="fromHSL()" placeholder="S%" style="width:33%">
-                <input type="number" id="c-l" min="0" max="100" value="60" oninput="fromHSL()" placeholder="L%" style="width:33%">
+            <span class="group-label" id="lbl-hsl">HSL</span>
+            <div role="group" aria-labelledby="lbl-hsl" style="display:flex;gap:.3rem">
+                <input type="number" id="c-h" aria-label="Hue" min="0" max="360" value="229" oninput="fromHSL()" placeholder="H" style="width:33%">
+                <input type="number" id="c-s" aria-label="Saturation percent" min="0" max="100" value="82" oninput="fromHSL()" placeholder="S%" style="width:33%">
+                <input type="number" id="c-l" aria-label="Lightness percent" min="0" max="100" value="60" oninput="fromHSL()" placeholder="L%" style="width:33%">
             </div>
         </div>
         <div class="form-group">
-            <label>CSS</label>
+            <label for="c-css">CSS</label>
             <input type="text" id="c-css" readonly>
-            <button class="btn btn-small" style="margin-top:.3rem" onclick="navigator.clipboard.writeText(document.getElementById('c-css').value)"><i class="bi bi-clipboard"></i> Copy</button>
+            <button class="btn btn-small" style="margin-top:.3rem" onclick="copyWithFeedback(document.getElementById('c-css').value)"><i class="bi bi-clipboard"></i> Copy</button>
         </div>
     </div>
 </div>

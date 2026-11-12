@@ -9,55 +9,55 @@
         <p>Convert text between different cases</p>
     </div>
     <div class="form-group">
-        <label>Input Text</label>
+        <label for="case-input">Input Text</label>
         <textarea id="case-input" class="text-input" rows="4" placeholder="Type or paste your text here..." oninput="convertAll()"></textarea>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
         <div class="calc-section">
             <div class="pane-header" style="margin:-1.2rem -1.2rem .8rem;padding:.5rem .8rem"><span>UPPERCASE</span>
-                <button class="btn btn-small" onclick="copyText('case-upper')"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyText('case-upper')" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div id="case-upper" style="font-size:.9rem;word-break:break-word;min-height:2em"></div>
         </div>
         <div class="calc-section">
             <div class="pane-header" style="margin:-1.2rem -1.2rem .8rem;padding:.5rem .8rem"><span>lowercase</span>
-                <button class="btn btn-small" onclick="copyText('case-lower')"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyText('case-lower')" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div id="case-lower" style="font-size:.9rem;word-break:break-word;min-height:2em"></div>
         </div>
         <div class="calc-section">
             <div class="pane-header" style="margin:-1.2rem -1.2rem .8rem;padding:.5rem .8rem"><span>Title Case</span>
-                <button class="btn btn-small" onclick="copyText('case-title')"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyText('case-title')" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div id="case-title" style="font-size:.9rem;word-break:break-word;min-height:2em"></div>
         </div>
         <div class="calc-section">
             <div class="pane-header" style="margin:-1.2rem -1.2rem .8rem;padding:.5rem .8rem"><span>Sentence case</span>
-                <button class="btn btn-small" onclick="copyText('case-sentence')"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyText('case-sentence')" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div id="case-sentence" style="font-size:.9rem;word-break:break-word;min-height:2em"></div>
         </div>
         <div class="calc-section">
             <div class="pane-header" style="margin:-1.2rem -1.2rem .8rem;padding:.5rem .8rem"><span>camelCase</span>
-                <button class="btn btn-small" onclick="copyText('case-camel')"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyText('case-camel')" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div id="case-camel" style="font-size:.9rem;word-break:break-word;min-height:2em"></div>
         </div>
         <div class="calc-section">
             <div class="pane-header" style="margin:-1.2rem -1.2rem .8rem;padding:.5rem .8rem"><span>snake_case</span>
-                <button class="btn btn-small" onclick="copyText('case-snake')"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyText('case-snake')" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div id="case-snake" style="font-size:.9rem;word-break:break-word;min-height:2em"></div>
         </div>
         <div class="calc-section">
             <div class="pane-header" style="margin:-1.2rem -1.2rem .8rem;padding:.5rem .8rem"><span>kebab-case</span>
-                <button class="btn btn-small" onclick="copyText('case-kebab')"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyText('case-kebab')" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div id="case-kebab" style="font-size:.9rem;word-break:break-word;min-height:2em"></div>
         </div>
         <div class="calc-section">
             <div class="pane-header" style="margin:-1.2rem -1.2rem .8rem;padding:.5rem .8rem"><span>PascalCase</span>
-                <button class="btn btn-small" onclick="copyText('case-pascal')"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyText('case-pascal')" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div id="case-pascal" style="font-size:.9rem;word-break:break-word;min-height:2em"></div>
         </div>
@@ -67,7 +67,7 @@
 
 {% block scripts %}
 <script>
-function copyText(id) { navigator.clipboard.writeText(document.getElementById(id).textContent); }
+function copyText(id) { copyWithFeedback(document.getElementById(id).textContent); }
 
 function toWords(s) {
     return s.replace(/([a-z])([A-Z])/g, '$1 $2')

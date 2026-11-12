@@ -16,13 +16,13 @@
         <div class="pane">
             <div class="pane-header"><span id="input-label">CSV Input</span></div>
             <div class="pane-body">
-                <textarea id="conv-input" placeholder="Paste your data here..."></textarea>
+                <textarea id="conv-input" aria-label="Input data" placeholder="Paste your data here..."></textarea>
             </div>
         </div>
         <div class="pane">
             <div class="pane-header">
                 <span id="output-label">JSON Output</span>
-                <button class="btn btn-small" onclick="navigator.clipboard.writeText(document.getElementById('conv-output').textContent)"><i class="bi bi-clipboard"></i> Copy</button>
+                <button class="btn btn-small" onclick="copyWithFeedback(document.getElementById('conv-output').textContent)"><i class="bi bi-clipboard"></i> Copy</button>
             </div>
             <div class="pane-body">
                 <pre id="conv-output"></pre>

@@ -18,8 +18,8 @@
     <div class="calc-section">
         <h3>Unix Timestamp &rarr; Date</h3>
         <div class="inline-form">
-            <input type="number" id="ts-input" placeholder="e.g. 1700000000" class="wide" oninput="tsToDate()">
-            <select id="ts-unit" onchange="tsToDate()" style="width:auto">
+            <input type="number" id="ts-input" aria-label="Unix timestamp" placeholder="e.g. 1700000000" class="wide" oninput="tsToDate()">
+            <select id="ts-unit" aria-label="Timestamp unit" onchange="tsToDate()" style="width:auto">
                 <option value="s">Seconds</option>
                 <option value="ms">Milliseconds</option>
             </select>
@@ -30,7 +30,7 @@
     <div class="calc-section">
         <h3>Date &rarr; Unix Timestamp</h3>
         <div class="inline-form">
-            <input type="datetime-local" id="ts-date-input" onchange="dateToTs()" step="1">
+            <input type="datetime-local" id="ts-date-input" aria-label="Date and time" onchange="dateToTs()" step="1">
         </div>
         <div style="display:flex;gap:1rem;margin-top:.5rem">
             <div>
@@ -85,7 +85,7 @@ function dateToTs() {
 
 function copyTs() {
     const s = document.getElementById("ts-from-date-s").textContent;
-    if (s !== "\u2014") navigator.clipboard.writeText(s);
+    if (s !== "\u2014") copyWithFeedback(s);
 }
 
 // Pre-fill date input with now

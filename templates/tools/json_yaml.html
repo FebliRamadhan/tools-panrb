@@ -16,13 +16,13 @@
         <div class="pane">
             <div class="pane-header"><span id="jy-input-label">JSON Input</span></div>
             <div class="pane-body">
-                <textarea id="jy-input" placeholder="Paste your data here..."></textarea>
+                <textarea id="jy-input" aria-label="Input data" placeholder="Paste your data here..."></textarea>
             </div>
         </div>
         <div class="pane">
             <div class="pane-header">
                 <span id="jy-output-label">YAML Output</span>
-                <button class="btn btn-small" onclick="navigator.clipboard.writeText(document.getElementById('jy-output').textContent)"><i class="bi bi-clipboard"></i> Copy</button>
+                <button class="btn btn-small" onclick="copyWithFeedback(document.getElementById('jy-output').textContent)"><i class="bi bi-clipboard"></i> Copy</button>
             </div>
             <div class="pane-body">
                 <pre id="jy-output"></pre>

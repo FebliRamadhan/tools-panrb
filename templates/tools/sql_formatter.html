@@ -31,7 +31,7 @@
         <div class="pane">
             <div class="pane-header"><span>Input</span></div>
             <div class="pane-body">
-                <textarea id="sql-input" placeholder="select * from users where id=1"></textarea>
+                <textarea aria-label="Input" id="sql-input" placeholder="select * from users where id=1"></textarea>
             </div>
         </div>
         <div class="pane">
@@ -74,7 +74,7 @@ async function formatSQL() {
 }
 
 function copyOutput() {
-    navigator.clipboard.writeText(document.getElementById("sql-output").textContent);
+    copyWithFeedback(document.getElementById("sql-output").textContent);
 }
 </script>
 {% endblock %}

@@ -10,11 +10,11 @@
     </div>
     <div style="display:flex;gap:.8rem;align-items:flex-end;margin-bottom:1rem;flex-wrap:wrap">
         <div class="form-group" style="margin-bottom:0">
-            <label>Amount</label>
+            <label for="li-count">Amount</label>
             <input type="number" id="li-count" value="3" min="1" max="100" style="width:80px" oninput="generate()">
         </div>
         <div class="form-group" style="margin-bottom:0">
-            <label>Type</label>
+            <label for="li-type">Type</label>
             <select id="li-type" onchange="generate()">
                 <option value="paragraphs">Paragraphs</option>
                 <option value="sentences">Sentences</option>
@@ -29,7 +29,7 @@
     <div class="pane">
         <div class="pane-header">
             <span>Generated Text</span>
-            <button class="btn btn-small" onclick="navigator.clipboard.writeText(document.getElementById('li-output').textContent)"><i class="bi bi-clipboard"></i> Copy</button>
+            <button class="btn btn-small" onclick="copyWithFeedback(document.getElementById('li-output').textContent)"><i class="bi bi-clipboard"></i> Copy</button>
         </div>
         <div class="pane-body">
             <div id="li-output" style="white-space:pre-wrap;line-height:1.7;font-size:.9rem;min-height:150px"></div>

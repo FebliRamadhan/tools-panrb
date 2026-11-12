@@ -13,9 +13,9 @@
         <h3>What is X% of Y?</h3>
         <div class="inline-form">
             <span>What is</span>
-            <input type="number" id="p1-pct" style="width:80px" oninput="calc1()">
+            <input type="number" id="p1-pct" aria-label="Percent" style="width:80px" oninput="calc1()">
             <span>% of</span>
-            <input type="number" id="p1-val" style="width:100px" oninput="calc1()">
+            <input type="number" id="p1-val" aria-label="Value" style="width:100px" oninput="calc1()">
             <span>?</span>
         </div>
         <div class="calc-result-inline" id="p1-result">&mdash;</div>
@@ -24,9 +24,9 @@
     <div class="calc-section">
         <h3>X is what % of Y?</h3>
         <div class="inline-form">
-            <input type="number" id="p2-x" style="width:100px" oninput="calc2()">
+            <input type="number" id="p2-x" aria-label="Part" style="width:100px" oninput="calc2()">
             <span>is what % of</span>
-            <input type="number" id="p2-y" style="width:100px" oninput="calc2()">
+            <input type="number" id="p2-y" aria-label="Whole" style="width:100px" oninput="calc2()">
             <span>?</span>
         </div>
         <div class="calc-result-inline" id="p2-result">&mdash;</div>
@@ -36,9 +36,9 @@
         <h3>Percentage change from X to Y</h3>
         <div class="inline-form">
             <span>From</span>
-            <input type="number" id="p3-from" style="width:100px" oninput="calc3()">
+            <input type="number" id="p3-from" aria-label="From value" style="width:100px" oninput="calc3()">
             <span>to</span>
-            <input type="number" id="p3-to" style="width:100px" oninput="calc3()">
+            <input type="number" id="p3-to" aria-label="To value" style="width:100px" oninput="calc3()">
         </div>
         <div class="calc-result-inline" id="p3-result">&mdash;</div>
     </div>
@@ -46,12 +46,12 @@
     <div class="calc-section">
         <h3>Increase / Decrease by percentage</h3>
         <div class="inline-form">
-            <input type="number" id="p4-val" style="width:100px" oninput="calc4()">
-            <select id="p4-dir" onchange="calc4()" style="width:auto">
+            <input type="number" id="p4-val" aria-label="Value" style="width:100px" oninput="calc4()">
+            <select id="p4-dir" aria-label="Increase or decrease" onchange="calc4()" style="width:auto">
                 <option value="increase">+ increase by</option>
                 <option value="decrease">− decrease by</option>
             </select>
-            <input type="number" id="p4-pct" style="width:80px" oninput="calc4()">
+            <input type="number" id="p4-pct" aria-label="Percent" style="width:80px" oninput="calc4()">
             <span>%</span>
         </div>
         <div class="calc-result-inline" id="p4-result">&mdash;</div>

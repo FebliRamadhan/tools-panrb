@@ -1,8 +1,9 @@
 /* ── Sidebar ──────────────────────────────────── */
 function toggleCategory(btn) {
-    btn.classList.toggle("open");
+    const open = btn.classList.toggle("open");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
     const items = btn.nextElementSibling;
-    items.classList.toggle("open");
+    items.classList.toggle("open", open);
 }
 
 function openSidebar() {
@@ -21,11 +22,15 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".nav-item").forEach(a => {
         if (a.getAttribute("href") === path) {
             a.classList.add("active");
+            a.setAttribute("aria-current", "page");
             const items = a.closest(".nav-items");
             if (items) {
                 items.classList.add("open");
                 const btn = items.previousElementSibling;
-                if (btn) btn.classList.add("open");
+                if (btn) {
+                    btn.classList.add("open");
+                    btn.setAttribute("aria-expanded", "true");
+                }
             }
         }
     });
@@ -87,13 +92,29 @@ function renderFileList() {
     }
     if (prompt) prompt.style.display = "none";
 
-    list.innerHTML = selectedFiles.map((f, i) => `
-        <div class="file-item">
-            <span><i class="bi bi-file-earmark"></i> ${f.name}
-            <small>(${formatSize(f.size)})</small></span>
-            <button type="button" class="remove-file" onclick="removeFile(${i})">&times;</button>
-        </div>
-    `).join("");
+    // Built with DOM nodes (not innerHTML) so file names are never parsed as HTML.
+    list.replaceChildren(...selectedFiles.map((f, i) => {
+        const item = document.createElement("div");
+        item.className = "file-item";
+
+        const label = document.createElement("span");
+        const icon = document.createElement("i");
+        icon.className = "bi bi-file-earmark";
+        icon.setAttribute("aria-hidden", "true");
+        const size = document.createElement("small");
+        size.textContent = `(${formatSize(f.size)})`;
+        label.append(icon, ` ${f.name} `, size);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-file";
+        remove.setAttribute("aria-label", `Remove ${f.name}`);
+        remove.textContent = "\u00d7";
+        remove.addEventListener("click", () => removeFile(i));
+
+        item.append(label, remove);
+        return item;
+    }));
 }
 
 function formatSize(bytes) {
@@ -200,6 +221,7 @@ function showError(msg) {
     const errEl = document.getElementById("result-error");
     errEl.style.display = "flex";
     document.getElementById("error-message").textContent = msg;
+    announce("Error: " + msg);
 }
 
 function showFileResult(url, filename, isImage) {
@@ -215,8 +237,11 @@ function showFileResult(url, filename, isImage) {
     const btn = document.getElementById("download-btn");
     btn.href = url;
     btn.download = filename;
-    btn.textContent = "";
-    btn.innerHTML = '<i class="bi bi-download"></i> Download ' + filename;
+    const icon = document.createElement("i");
+    icon.className = "bi bi-download";
+    icon.setAttribute("aria-hidden", "true");
+    btn.replaceChildren(icon, " Download " + filename);
+    announce("File ready: " + filename);
 
     const preview = document.getElementById("result-preview");
     if (isImage) {
@@ -237,12 +262,68 @@ function showTextResult(text) {
     if (textBox) {
         textBox.style.display = "block";
         document.getElementById("result-text-content").textContent = text;
+        announce("Result ready.");
     }
 }
 
 function copyResult() {
     const text = document.getElementById("result-text-content")?.textContent;
-    if (text) navigator.clipboard.writeText(text);
+    if (text) copyWithFeedback(text);
+}
+
+
+/* ── Feedback: screen-reader status, toast, copy ─ */
+function announce(msg) {
+    const el = document.getElementById("sr-status");
+    if (!el) return;
+    // Clear first so repeating the same message is announced again.
+    el.textContent = "";
+    setTimeout(() => { el.textContent = msg; }, 50);
+}
+
+let toastTimer = null;
+function showToast(msg, type) {
+    announce(msg);
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle("error", type === "error");
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+// Remember which button the user last activated, so copyWithFeedback(text)
+// can mark it as copied without every call site passing the button.
+let lastActivatedBtn = null;
+document.addEventListener("click", e => {
+    lastActivatedBtn = e.target.closest ? e.target.closest("button") : null;
+}, true);
+
+async function copyWithFeedback(text, btn) {
+    btn = btn || lastActivatedBtn;
+    if (text === undefined || text === null || text === "") {
+        showToast("Nothing to copy yet.", "error");
+        return false;
+    }
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch (err) {
+        showToast("Could not copy to clipboard.", "error");
+        return false;
+    }
+    showToast("Copied to clipboard");
+    if (btn) {
+        const icon = btn.querySelector("i.bi-clipboard, i.bi-check-lg");
+        btn.classList.add("is-copied");
+        if (icon) icon.className = "bi bi-check-lg";
+        clearTimeout(btn._copiedTimer);
+        btn._copiedTimer = setTimeout(() => {
+            btn.classList.remove("is-copied");
+            if (icon) icon.className = "bi bi-clipboard";
+        }, 1500);
+    }
+    return true;
 }
 
 

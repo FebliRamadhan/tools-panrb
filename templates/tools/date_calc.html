@@ -13,11 +13,11 @@
         <h3>Difference between two dates</h3>
         <div class="inline-form">
             <div class="form-group">
-                <label>Start Date</label>
+                <label for="d1-start">Start Date</label>
                 <input type="date" id="d1-start" onchange="calcDiff()">
             </div>
             <div class="form-group">
-                <label>End Date</label>
+                <label for="d1-end">End Date</label>
                 <input type="date" id="d1-end" onchange="calcDiff()">
             </div>
         </div>
@@ -29,15 +29,15 @@
         <h3>Add or subtract days from a date</h3>
         <div class="inline-form">
             <div class="form-group">
-                <label>Date</label>
+                <label for="d2-date">Date</label>
                 <input type="date" id="d2-date" onchange="calcAdd()">
             </div>
-            <select id="d2-dir" onchange="calcAdd()" style="width:auto;align-self:flex-end;margin-bottom:.1rem">
+            <select id="d2-dir" aria-label="Add or subtract" onchange="calcAdd()" style="width:auto;align-self:flex-end;margin-bottom:.1rem">
                 <option value="add">+ Add</option>
                 <option value="sub">− Subtract</option>
             </select>
             <div class="form-group" style="max-width:80px">
-                <label>Days</label>
+                <label for="d2-days">Days</label>
                 <input type="number" id="d2-days" value="7" min="0" oninput="calcAdd()">
             </div>
         </div>
@@ -48,7 +48,7 @@
         <h3>What day of the week?</h3>
         <div class="inline-form">
             <div class="form-group">
-                <label>Date</label>
+                <label for="d3-date">Date</label>
                 <input type="date" id="d3-date" onchange="calcDay()">
             </div>
         </div>

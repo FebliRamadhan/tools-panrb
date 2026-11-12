@@ -11,7 +11,7 @@
 
     <div class="form-group" style="display:grid;grid-template-columns:1fr 150px;gap:.6rem;align-items:end">
         <div>
-            <label>How many?</label>
+            <label for="uuid-count">How many?</label>
             <input type="number" id="uuid-count" value="1" min="1" max="1000">
         </div>
         <button class="btn btn-primary" onclick="generateUUIDs()"><i class="bi bi-arrow-repeat"></i> Generate</button>
@@ -74,7 +74,7 @@ function showMax() {
     document.getElementById("uuid-output").textContent = format("ffffffff-ffff-ffff-ffff-ffffffffffff");
 }
 function copyOutput() {
-    navigator.clipboard.writeText(document.getElementById("uuid-output").textContent);
+    copyWithFeedback(document.getElementById("uuid-output").textContent);
 }
 generateUUIDs();
 </script>

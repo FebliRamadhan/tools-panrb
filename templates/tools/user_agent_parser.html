@@ -10,7 +10,10 @@
     </div>
 
     <div class="form-group">
-        <label>User-Agent string <button class="btn btn-small" onclick="useMine()" style="margin-left:.5rem">Use mine</button></label>
+        <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem">
+            <label for="ua-input" style="margin-bottom:0">User-Agent string</label>
+            <button type="button" class="btn btn-small" onclick="useMine()">Use mine</button>
+        </div>
         <textarea id="ua-input" class="text-input" rows="3"
             placeholder="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ..."
             oninput="parseUA()"></textarea>

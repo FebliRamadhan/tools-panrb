@@ -18,7 +18,7 @@
                 </div>
             </div>
             <div class="pane-body">
-                <textarea id="json-input" placeholder='Paste your JSON here...'></textarea>
+                <textarea aria-label="Input" id="json-input" placeholder='Paste your JSON here...'></textarea>
             </div>
         </div>
         <div class="pane">
@@ -62,7 +62,7 @@ function minifyJSON() {
 }
 
 function copyOutput() {
-    navigator.clipboard.writeText(document.getElementById("json-output").textContent);
+    copyWithFeedback(document.getElementById("json-output").textContent);
 }
 </script>
 {% endblock %}

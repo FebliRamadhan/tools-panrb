@@ -9,7 +9,7 @@
         <p>Convert between common units of measurement</p>
     </div>
     <div class="form-group">
-        <label>Category</label>
+        <label for="uc-category">Category</label>
         <select id="uc-category" onchange="loadUnits()">
             <option value="length">Length</option>
             <option value="weight">Weight</option>
@@ -23,15 +23,15 @@
     </div>
     <div class="converter-row">
         <div class="form-group">
-            <label>From</label>
+            <label for="uc-from-val">From</label>
             <input type="number" id="uc-from-val" value="1" oninput="convertUnit()">
-            <select id="uc-from-unit" onchange="convertUnit()" style="margin-top:.3rem"></select>
+            <select id="uc-from-unit" aria-label="From unit" onchange="convertUnit()" style="margin-top:.3rem"></select>
         </div>
-        <button class="converter-swap" onclick="swapUnits()"><i class="bi bi-arrow-left-right"></i></button>
+        <button class="converter-swap" onclick="swapUnits()" aria-label="Swap units" title="Swap units"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></button>
         <div class="form-group">
-            <label>To</label>
+            <label for="uc-to-val">To</label>
             <input type="number" id="uc-to-val" readonly>
-            <select id="uc-to-unit" onchange="convertUnit()" style="margin-top:.3rem"></select>
+            <select id="uc-to-unit" aria-label="To unit" onchange="convertUnit()" style="margin-top:.3rem"></select>
         </div>
     </div>
 </div>

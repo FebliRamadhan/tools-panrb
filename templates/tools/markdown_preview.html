@@ -12,7 +12,7 @@
         <div class="pane">
             <div class="pane-header"><span>Markdown</span></div>
             <div class="pane-body">
-                <textarea id="md-input" oninput="renderMD()" placeholder="# Hello World
+                <textarea aria-label="Markdown" id="md-input" oninput="renderMD()" placeholder="# Hello World
 
 Write your **Markdown** here...
 
@@ -43,7 +43,7 @@ function renderMD() {
 }
 
 function copyHTML() {
-    navigator.clipboard.writeText(document.getElementById("md-output").innerHTML);
+    copyWithFeedback(document.getElementById("md-output").innerHTML);
 }
 
 function simpleMarkdown(text) {

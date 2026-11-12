@@ -28,7 +28,7 @@
         <div class="pane">
             <div class="pane-header"><span>JSON Input</span></div>
             <div class="pane-body">
-                <textarea id="jp-input" placeholder='{"key": "value"}'></textarea>
+                <textarea aria-label="JSON Input" id="jp-input" placeholder='{"key": "value"}'></textarea>
             </div>
         </div>
         <div class="pane">
@@ -100,7 +100,7 @@ async function runPath() {
 }
 
 function copyOutput() {
-    navigator.clipboard.writeText(document.getElementById("jp-output").textContent);
+    copyWithFeedback(document.getElementById("jp-output").textContent);
 }
 
 setExample();

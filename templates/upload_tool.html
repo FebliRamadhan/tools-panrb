@@ -25,9 +25,10 @@
         {% else %}
         <div class="upload-zone" id="upload-zone">
             <input type="file" id="file-input" name="files"
-                accept="{{ accept }}" {{ 'multiple' if multiple }}>
+                accept="{{ accept }}" {{ 'multiple' if multiple }}
+                aria-label="Choose file{{ 's' if multiple }}">
             <div class="upload-prompt" id="upload-prompt">
-                <i class="bi bi-cloud-arrow-up"></i>
+                <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
                 <p>Drag &amp; drop file{{ 's' if multiple }} here</p>
                 <span>or click to browse</span>
                 {% if accept %}<small>Accepted: {{ accept }}</small>{% endif %}
@@ -44,7 +45,11 @@
                 data-depends-on="{{ opt.depends_on.keys()|list|first }}"
                 data-depends-value="{{ opt.depends_on.values()|list|first }}"
                 {% endif %}>
+                {% if opt.type == 'radio' %}
+                <span class="group-label" id="lbl-{{ opt.name }}">{{ opt.label }}</span>
+                {% else %}
                 <label for="opt-{{ opt.name }}">{{ opt.label }}</label>
+                {% endif %}
 
                 {% if opt.type == 'select' %}
                 <select id="opt-{{ opt.name }}" name="{{ opt.name }}">
@@ -91,7 +96,7 @@
                 </div>
 
                 {% elif opt.type == 'radio' %}
-                <div class="radio-group">
+                <div class="radio-group" role="radiogroup" aria-labelledby="lbl-{{ opt.name }}">
                     {% for c in opt.choices %}
                     <label class="radio-label">
                         <input type="radio" name="{{ opt.name }}" value="{{ c.value }}"
@@ -109,14 +114,14 @@
         <button type="submit" class="btn btn-primary" id="submit-btn">
             <span class="btn-text">{{ button_text|default('Process') }}</span>
             <span class="btn-loading" style="display:none">
-                <i class="bi bi-arrow-repeat spin"></i> Processing...
+                <i class="bi bi-arrow-repeat spin" aria-hidden="true"></i> Processing...
             </span>
         </button>
     </form>
 
     <div id="result-area" class="result-area" style="display:none">
         <div id="result-success" class="result-success" style="display:none">
-            <i class="bi bi-check-circle-fill"></i>
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
             <span id="result-message">Done!</span>
             <a id="download-btn" class="btn btn-success" download>
                 <i class="bi bi-download"></i> Download
@@ -126,12 +131,12 @@
         <div id="result-text" class="result-text-box" style="display:none">
             <div class="result-text-header">
                 <span>Result</span>
-                <button class="btn btn-small" onclick="copyResult()"><i class="bi bi-clipboard"></i> Copy</button>
+                <button type="button" class="btn btn-small" onclick="copyResult()"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button>
             </div>
             <pre id="result-text-content"></pre>
         </div>
         <div id="result-error" class="result-error" style="display:none">
-            <i class="bi bi-exclamation-circle-fill"></i>
+            <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
             <span id="error-message"></span>
         </div>
     </div>

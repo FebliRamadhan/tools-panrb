@@ -15,17 +15,17 @@
                 <button class="btn btn-small" onclick="encodeURL()">Encode &rarr;</button>
             </div>
             <div class="pane-body">
-                <textarea id="url-text" placeholder="Enter text to encode..."></textarea>
+                <textarea aria-label="Decoded Text" id="url-text" placeholder="Enter text to encode..."></textarea>
             </div>
         </div>
         <div class="pane">
             <div class="pane-header">
                 <button class="btn btn-small" onclick="decodeURL()">&larr; Decode</button>
                 <span>Encoded</span>
-                <button class="btn btn-small" onclick="navigator.clipboard.writeText(document.getElementById('url-encoded').value)"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyWithFeedback(document.getElementById('url-encoded').value)" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div class="pane-body">
-                <textarea id="url-encoded" placeholder="Enter URL-encoded text to decode..."></textarea>
+                <textarea aria-label="Decoded Text" id="url-encoded" placeholder="Enter URL-encoded text to decode..."></textarea>
             </div>
         </div>
     </div>
@@ -41,7 +41,7 @@ function decodeURL() {
     try {
         document.getElementById("url-text").value = decodeURIComponent(document.getElementById("url-encoded").value);
     } catch (e) {
-        alert("Invalid URL-encoded text.");
+        showToast("Invalid URL-encoded text.", "error");
     }
 }
 </script>

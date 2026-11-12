@@ -18,7 +18,7 @@
                 </div>
             </div>
             <div class="pane-body">
-                <textarea id="xml-input" placeholder="<root><item>value</item></root>"></textarea>
+                <textarea aria-label="Input" id="xml-input" placeholder="<root><item>value</item></root>"></textarea>
             </div>
         </div>
         <div class="pane">
@@ -93,7 +93,7 @@ function minifyXML() {
 }
 
 function copyOutput() {
-    navigator.clipboard.writeText(document.getElementById("xml-output").textContent);
+    copyWithFeedback(document.getElementById("xml-output").textContent);
 }
 </script>
 {% endblock %}

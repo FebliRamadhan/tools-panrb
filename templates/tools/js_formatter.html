@@ -18,7 +18,7 @@
                 </div>
             </div>
             <div class="pane-body">
-                <textarea id="js-input" placeholder="function hello(){console.log('hi');}"></textarea>
+                <textarea aria-label="Input" id="js-input" placeholder="function hello(){console.log('hi');}"></textarea>
             </div>
         </div>
         <div class="pane">
@@ -141,7 +141,7 @@ function minifyJS() {
 }
 
 function copyOutput() {
-    navigator.clipboard.writeText(document.getElementById("js-output").textContent);
+    copyWithFeedback(document.getElementById("js-output").textContent);
 }
 </script>
 {% endblock %}

@@ -18,7 +18,7 @@
                 </div>
             </div>
             <div class="pane-body">
-                <textarea id="css-input" placeholder=".example { color: red; background: #fff; }"></textarea>
+                <textarea aria-label="Input" id="css-input" placeholder=".example { color: red; background: #fff; }"></textarea>
             </div>
         </div>
         <div class="pane">
@@ -86,7 +86,7 @@ function minifyCSS() {
 }
 
 function copyOutput() {
-    navigator.clipboard.writeText(document.getElementById("css-output").textContent);
+    copyWithFeedback(document.getElementById("css-output").textContent);
 }
 </script>
 {% endblock %}

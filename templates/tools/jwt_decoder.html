@@ -10,7 +10,7 @@
     </div>
 
     <div class="form-group">
-        <label>Paste JWT</label>
+        <label for="jwt-input">Paste JWT</label>
         <textarea id="jwt-input" class="text-input" rows="4"
             placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
             oninput="decode()"></textarea>
@@ -22,14 +22,14 @@
         <div class="pane">
             <div class="pane-header">
                 <span>Header <span style="font-weight:400;color:var(--text-light)">(algorithm &amp; type)</span></span>
-                <button class="btn btn-small" onclick="copyField('jwt-header')"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyField('jwt-header')" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div class="pane-body"><pre id="jwt-header"></pre></div>
         </div>
         <div class="pane">
             <div class="pane-header">
                 <span>Payload <span style="font-weight:400;color:var(--text-light)">(claims)</span></span>
-                <button class="btn btn-small" onclick="copyField('jwt-payload')"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-small" onclick="copyField('jwt-payload')" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
             </div>
             <div class="pane-body"><pre id="jwt-payload"></pre></div>
         </div>
@@ -38,7 +38,7 @@
     <div class="pane" style="margin-top:.8rem">
         <div class="pane-header">
             <span>Signature</span>
-            <button class="btn btn-small" onclick="copyField('jwt-sig')"><i class="bi bi-clipboard"></i></button>
+            <button class="btn btn-small" onclick="copyField('jwt-sig')" aria-label="Copy" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
         </div>
         <div class="pane-body"><pre id="jwt-sig" style="word-break:break-all"></pre></div>
     </div>
@@ -100,7 +100,7 @@ function decode() {
 }
 
 function copyField(id) {
-    navigator.clipboard.writeText(document.getElementById(id).textContent);
+    copyWithFeedback(document.getElementById(id).textContent);
 }
 </script>
 {% endblock %}
