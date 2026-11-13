@@ -60,6 +60,14 @@ cp .env.example .env             # isi nilainya
 docker compose up -d --build
 ```
 
+Image sudah berisi ffmpeg (Tool Audio & Video), Tesseract dengan bahasa Inggris dan Indonesia (OCR PDF), serta pustaka untuk Baca QR dan Hapus Latar. Kontainer berjalan sebagai pengguna biasa dan memeriksa dirinya lewat `/healthz`.
+
+- **Catatan Pemakaian** ditulis ke log kontainer (`docker compose logs app`) dan ke volume `usage-logs` (`/data/logs/usage.log`).
+- **Model Hapus Latar** diunduh sekali saat pertama dipakai, lalu disimpan di volume `model-cache`.
+- **`HOST_PORT`** mengubah port di mesin host (default `5002`).
+- **`WEB_CONCURRENCY`** mengubah jumlah worker gunicorn (default `4`; tiap worker memakai sekitar 400 MB).
+- Konversi DWG masih butuh ODA File Converter, yang tidak ada di image.
+
 ---
 
 ## Konfigurasi

@@ -15,3 +15,12 @@ venv
 tests
 docs
 *.log
+.hallmark
+.serena
+.pytest_cache
+.github
+*.pyo
+usage.log
+run.bat
+run.command
+run.sh
