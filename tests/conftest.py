@@ -5,6 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 # Konfigurasi untuk aplikasi utama yang diimpor pengujian: SSO terkonfigurasi, bukan mode pengembangan.
+# Semua variabel diisi eksplisit supaya .env lokal (yang dibaca app.py) tidak ikut memengaruhi pengujian.
 os.environ.update({
     "SECRET_KEY": "test-secret",
     "APP_URL": "https://tools.example.test",
@@ -13,7 +14,13 @@ os.environ.update({
     "SSO_BASE_URL": "https://sso.example.test",
     "ALLOWED_EMAIL_DOMAINS": "menpan.go.id",
     "DEV_LOGIN": "false",
+    "SSO_AUTHORIZE_URL": "https://sso.example.test/authorize",
+    "SSO_TOKEN_URL": "https://sso.example.test/oauth/token",
+    "SSO_USERINFO_URL": "https://sso.example.test/oauth/userinfo",
+    "SSO_LOGOUT_URL": "https://sso.example.test/oauth/logout",
+    "SSO_REDIRECT_URI": "https://tools.example.test/callback",
+    "SSO_SCOPES": "openid profile email",
+    "SESSION_HOURS": "8",
+    "TRUST_PROXY": "false",
+    "USAGE_LOG_FILE": "",
 })
-for name in ("SSO_AUTHORIZE_URL", "SSO_TOKEN_URL", "SSO_USERINFO_URL", "SSO_LOGOUT_URL",
-             "SSO_REDIRECT_URI", "USAGE_LOG_FILE", "TRUST_PROXY", "SESSION_HOURS"):
-    os.environ.pop(name, None)
