@@ -64,6 +64,10 @@ def load_config():
             if d.strip()
         ],
         "session_hours": float(_env("SESSION_HOURS", "8")),
+        # Pengelola: Pengguna yang boleh melihat halaman Pemakaian.
+        "admin_emails": {
+            e.strip().lower() for e in _env("ADMIN_EMAILS").split(",") if e.strip()
+        },
     }
     cfg["sso_configured"] = bool(cfg["client_id"] and cfg["client_secret"])
     app_host = urllib.parse.urlsplit(app_url).hostname or ""
@@ -155,6 +159,14 @@ def current_user():
     return user
 
 
+def is_admin(user):
+    """Pengelola adalah Pengguna yang emailnya terdaftar di ADMIN_EMAILS."""
+    if not user:
+        return False
+    from flask import current_app
+    return (user.get("email") or "").lower() in current_app.config.get("ADMIN_EMAILS", ())
+
+
 def safe_next(target):
     """Hanya izinkan alamat di dalam aplikasi ini sebagai tujuan setelah masuk."""
     if target and target.startswith("/") and not target.startswith("//") and "\\" not in target:
@@ -240,6 +252,8 @@ def init_auth(app):
             file_handler = logging.FileHandler(usage_file, encoding="utf-8")
             file_handler.setFormatter(fmt)
             usage_log.addHandler(file_handler)
+    app.config["USAGE_LOG_FILE"] = _env("USAGE_LOG_FILE")
+    app.config["ADMIN_EMAILS"] = cfg["admin_emails"]
     usage_log.setLevel(logging.INFO)
     usage_log.propagate = False
 
@@ -264,6 +278,7 @@ def init_auth(app):
             "current_tool": tool,
             "current_category": cat,
             "sso_configured": cfg["sso_configured"],
+            "is_admin": is_admin(current_user()),
             "public_tools": {
                 tool["id"]: tool for path, (_, tool) in TOOLS_BY_PATH.items()
                 if path in PUBLIC_TOOL_PATHS

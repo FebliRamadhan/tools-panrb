@@ -21,7 +21,7 @@ Orang yang membuka Tools PANRB tanpa sesi masuk; dapat melihat Landing Page dan 
 _Avoid_: Tamu, anonim, user publik
 
 **Pengguna**:
-Orang yang sudah masuk melalui SSO dengan email berdomain yang diizinkan (menpan.go.id), dan karenanya dapat memakai semua Tool, termasuk yang bukan Tool Publik. Semua Pengguna setara; tidak ada peran.
+Orang yang sudah masuk melalui SSO dengan email berdomain yang diizinkan (menpan.go.id), dan karenanya dapat memakai semua Tool, termasuk yang bukan Tool Publik. Semua Pengguna setara dalam memakai Tool; satu-satunya pembeda adalah Pengelola.
 _Avoid_: User, akun, member, admin
 
 **Tanda Tangan Elektronik (TTE)**:
@@ -43,6 +43,14 @@ _Avoid_: Valid/invalid, status, lolos/gagal
 **Gambar Tanda Tangan**:
 Gambar paraf atau tanda tangan yang ditempelkan ke halaman PDF; bukan TTE dan tidak dapat diverifikasi. QR yang dicetak di halaman juga bukan TTE.
 _Avoid_: Tanda tangan, TTE, esign
+
+**Pengelola**:
+Pengguna yang emailnya didaftarkan di konfigurasi server, dan karenanya dapat melihat halaman Pemakaian. Pengelola tidak punya kuasa lain: tidak mengatur Pengguna dan tidak mengubah Tool.
+_Avoid_: Admin, administrator, superuser, operator
+
+**Pemakaian**:
+Halaman bagi Pengelola yang meringkas Catatan Pemakaian dalam suatu rentang waktu dan menampilkan catatan terbarunya. Bukan Tool, jadi tidak ada di katalog.
+_Avoid_: Dashboard, halaman admin, statistik, laporan
 
 **Catatan Pemakaian**:
 Rekaman bahwa seorang Pengguna atau Pengunjung memakai sebuah Tool pada suatu waktu; tidak pernah memuat nama maupun isi berkas. Pengunjung dicatat tanpa identitas (tanpa email, tanpa alamat IP). "Memakai" berarti satu proses yang berhasil pada Tool yang memproses di server, atau satu pembukaan halaman pada Tool yang berjalan di browser; keduanya dibedakan jenisnya.

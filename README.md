@@ -19,6 +19,7 @@ Lihat [CHANGELOG.md](CHANGELOG.md) untuk riwayat perubahan, [CONTEXT.md](CONTEXT
 | --- | --- |
 | **Pengunjung** (belum masuk) | Landing Page di `/` dan Tool Publik: Verifikasi Esign di `/verifikasi-esign` |
 | **Pengguna** (sudah masuk lewat SSO, email `@menpan.go.id`) | Beranda di `/tools` dan semua Tool |
+| **Pengelola** (Pengguna yang emailnya ada di `ADMIN_EMAILS`) | Semua di atas, ditambah halaman Pemakaian di `/pengelola/pemakaian` |
 
 - Masuk memakai SSO dengan OAuth2 Authorization Code + PKCE. Penukaran kode dilakukan di server.
 - Sesi disimpan di cookie bertanda tangan dan berakhir 8 jam setelah masuk. Tidak ada database.
@@ -88,6 +89,7 @@ Semua konfigurasi dibaca dari variabel lingkungan (atau berkas `.env`). Contoh l
 | `SESSION_HOURS` | `8` | Lama sesi sejak masuk. |
 | `DEV_LOGIN` | `false` | Mode pengembangan; hanya berlaku di `localhost`. |
 | `USAGE_LOG_FILE` | (kosong) | Berkas tambahan untuk Catatan Pemakaian. Tanpa ini, catatan hanya ke stderr. |
+| `ADMIN_EMAILS` | (kosong) | Email Pengelola, dipisah koma. Pengelola dapat membuka halaman Pemakaian. Kosong berarti tidak ada yang bisa membukanya. |
 | `TRUST_PROXY` | `false` | Nyalakan kalau aplikasi berada di belakang reverse proxy atau load balancer. |
 | `ESIGN_TRUST_DIR` | `./trust` | Map sertifikat tepercaya untuk Verifikasi Esign (`psre/` dan `global/`). Lihat `trust/README.md`. |
 | `ESIGN_REVOCATION_TIMEOUT` | `5` | Batas waktu (detik) saat menanyakan status pencabutan sertifikat ke penerbit. |
@@ -112,7 +114,9 @@ Setelah itu isi `SSO_CLIENT_ID` dan `SSO_CLIENT_SECRET`. Jangan pernah meng-comm
 
 `proses` dicatat untuk setiap pemrosesan yang berhasil di Tool yang bekerja di server. `buka` dicatat saat halaman Tool yang bekerja di browser dibuka. Untuk Verifikasi Esign, `hasil` memuat jumlah TTE per Hasil Verifikasi (`sah-psre`, `sah-global`, `utuh`, `tidak-sah`, atau `tanpa-tte`).
 
-Cara melihatnya di server Docker:
+Pengelola melihatnya di aplikasi, di halaman **Pemakaian** (`/pengelola/pemakaian`): ringkasan 7, 30, atau 90 hari terakhir, pemakaian per hari, Tool dan Pengguna teratas, Hasil Verifikasi Esign, 50 catatan terbaru, dan unduhan CSV. Halaman itu membaca `USAGE_LOG_FILE`, jadi berkas log harus diaktifkan (di Docker sudah aktif). Berkas log tidak dirotasi; halaman membaca paling banyak 30 MB terakhir.
+
+Cara melihatnya langsung di server Docker:
 
 ```bash
 docker compose logs app | grep ' usage '                 # dari log kontainer
@@ -357,6 +361,7 @@ tools-panrb/
 ├── auth.py                # SSO, penjaga login, sesi, Catatan Pemakaian
 ├── catalog.py             # Daftar Kategori dan Tool (nama Indonesia + Inggris)
 ├── esign_verify.py        # Mesin Verifikasi Esign (pyHanko)
+├── usage_stats.py         # Pembaca dan peringkas Catatan Pemakaian untuk halaman Pemakaian
 ├── trust/                 # Sertifikat tepercaya: psre/ dan global/
 ├── routes/                # Satu berkas per Kategori
 ├── utils/file_utils.py

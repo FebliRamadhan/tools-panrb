@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("tp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-    <title>{% block title %}{% if current_tool %}{{ current_tool.name }} · {% endif %}Tools PANRB{% endblock %}</title>
+    <title>{% block title %}{% if current_tool %}{{ current_tool.name }} · {% elif page_title %}{{ page_title }} · {% endif %}Tools PANRB{% endblock %}</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo-panrb.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
@@ -22,6 +22,11 @@
             <a href="{{ url_for('beranda') }}" class="nav-home{% if request.endpoint == 'beranda' %} active{% endif %}"{% if request.endpoint == 'beranda' %} aria-current="page"{% endif %}>
                 <i class="bi bi-grid-fill" aria-hidden="true"></i> Beranda
             </a>
+            {% if is_admin %}
+            <a href="/pengelola/pemakaian" class="nav-home{% if request.path == '/pengelola/pemakaian' %} active{% endif %}"{% if request.path == '/pengelola/pemakaian' %} aria-current="page"{% endif %}>
+                <i class="bi bi-bar-chart-fill" aria-hidden="true"></i> Pemakaian
+            </a>
+            {% endif %}
             {% for cat in tool_categories %}
             <div class="nav-category">
                 <button type="button" class="nav-category-btn" onclick="toggleCategory(this)" aria-expanded="false" aria-controls="nav-{{ cat.id }}">
@@ -50,6 +55,10 @@
                 <a href="{{ url_for('beranda') }}" class="crumb-home">Beranda</a>
                 <i class="bi bi-chevron-right sep" aria-hidden="true"></i>
                 <span>{{ current_category.name }}</span>
+                {% elif page_title %}
+                <a href="{{ url_for('beranda') }}" class="crumb-home">Beranda</a>
+                <i class="bi bi-chevron-right sep" aria-hidden="true"></i>
+                <span>{{ page_title }}</span>
                 {% else %}
                 <span class="here">Beranda</span>
                 {% endif %}

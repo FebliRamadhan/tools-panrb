@@ -1,0 +1,189 @@
+{% set page_title = "Pemakaian" %}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="usage-page">
+    <div class="tool-header usage-head">
+        <div>
+            <h1>Pemakaian</h1>
+            <p>Catatan Pemakaian {{ s.dari }} sampai {{ s.sampai }}. Hanya Pengelola yang dapat melihat halaman ini.</p>
+        </div>
+        <form method="get" class="usage-filter">
+            <label for="hari">Rentang waktu</label>
+            <select id="hari" name="hari" onchange="this.form.submit()">
+                {% for p in periods %}
+                <option value="{{ p }}" {{ 'selected' if p == s.hari }}>{{ p }} hari terakhir</option>
+                {% endfor %}
+            </select>
+            <noscript><button type="submit" class="btn btn-small">Terapkan</button></noscript>
+        </form>
+    </div>
+
+    {% if not log_configured %}
+    <div class="alert alert-info" role="status">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <span>Catatan Pemakaian belum disimpan ke berkas di server ini, jadi tidak ada data untuk ditampilkan. Isi <code>USAGE_LOG_FILE</code> di konfigurasi, lalu nyalakan ulang aplikasi.</span>
+    </div>
+    {% endif %}
+
+    <dl class="usage-tiles">
+        <div><dt>Pemakaian Tool</dt><dd>{{ s.total_pakai }}</dd></div>
+        <div><dt>Pengguna aktif</dt><dd>{{ s.pengguna_aktif }}</dd></div>
+        <div><dt>Masuk lewat SSO</dt><dd>{{ s.masuk }}</dd></div>
+        <div><dt>Pemakaian oleh Pengunjung</dt><dd>{{ s.pengunjung }}</dd></div>
+    </dl>
+
+    <section class="usage-section" aria-labelledby="harian-title">
+        <h2 id="harian-title">Pemakaian Tool per hari</h2>
+        {% if s.total_pakai %}
+        <figure class="usage-chart">
+            <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img"
+                 aria-label="Diagram batang pemakaian Tool per hari, {{ s.hari }} hari terakhir. Tertinggi {{ chart.peak }} dalam sehari.">
+                {% for g in chart.grid %}
+                <line class="grid" x1="0" x2="{{ chart.plot_right }}" y1="{{ g.y }}" y2="{{ g.y }}"/>
+                <text class="axis" x="{{ chart.width }}" y="{{ g.y + 4 }}" text-anchor="end">{{ g.nilai }}</text>
+                {% endfor %}
+                {% for b in chart.bars %}
+                <g class="day" data-label="{{ b.label }}" data-count="{{ b.jumlah }}">
+                    {% if b.path %}<path class="bar" d="{{ b.path }}"/>{% endif %}
+                    <rect class="hit" x="{{ b.slot_x }}" y="{{ chart.top }}" width="{{ b.slot_w }}" height="{{ chart.plot_h }}"/>
+                </g>
+                {% endfor %}
+                <line class="base" x1="0" x2="{{ chart.plot_right }}" y1="{{ chart.baseline }}" y2="{{ chart.baseline }}"/>
+                {% for t in chart.ticks %}
+                <text class="axis" x="{{ t.x }}" y="{{ chart.height - 6 }}" text-anchor="{{ t.anchor }}">{{ t.teks }}</text>
+                {% endfor %}
+            </svg>
+            <figcaption id="chart-readout" data-default="Arahkan kursor ke batang untuk melihat angka per hari.">Arahkan kursor ke batang untuk melihat angka per hari.</figcaption>
+        </figure>
+        <details class="usage-table-toggle">
+            <summary>Lihat sebagai tabel</summary>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th scope="col">Hari</th><th scope="col" class="num">Pemakaian</th></tr></thead>
+                    <tbody>
+                        {% for d in s.harian|reverse %}
+                        <tr><td>{{ d.label }}</td><td class="num">{{ d.jumlah }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+        {% else %}
+        <p class="usage-empty">Belum ada pemakaian Tool dalam rentang waktu ini.</p>
+        {% endif %}
+    </section>
+
+    <div class="usage-columns">
+        <section class="usage-section" aria-labelledby="tool-title">
+            <h2 id="tool-title">Tool yang paling sering dipakai</h2>
+            {% if s.tools %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr>
+                        <th scope="col">Tool</th>
+                        <th scope="col" class="num">Pemakaian</th>
+                        <th scope="col" class="num">Pengguna</th>
+                    </tr></thead>
+                    <tbody>
+                        {% for t in s.tools[:15] %}
+                        <tr><td>{{ t.nama }}</td><td class="num">{{ t.total }}</td><td class="num">{{ t.orang }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if s.tools|length > 15 %}<p class="usage-more">Menampilkan 15 dari {{ s.tools|length }} Tool yang dipakai. Daftar lengkap ada di unduhan CSV.</p>{% endif %}
+            {% else %}
+            <p class="usage-empty">Belum ada.</p>
+            {% endif %}
+        </section>
+
+        <section class="usage-section" aria-labelledby="orang-title">
+            <h2 id="orang-title">Pengguna paling aktif</h2>
+            {% if s.users %}
+            <div class="table-wrap">
+                <table class="data-table mid">
+                    <thead><tr>
+                        <th scope="col">Pengguna</th>
+                        <th scope="col" class="num">Pemakaian</th>
+                        <th scope="col">Terakhir</th>
+                    </tr></thead>
+                    <tbody>
+                        {% for u in s.users[:15] %}
+                        <tr><td>{{ u.email }}</td><td class="num">{{ u.jumlah }}</td><td>{{ u.terakhir }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if s.users|length > 15 %}<p class="usage-more">Menampilkan 15 dari {{ s.users|length }} Pengguna.</p>{% endif %}
+            {% else %}
+            <p class="usage-empty">Belum ada.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    {% if s.esign %}
+    {% set esign_labels = {'sah-psre': 'Sah (PSrE)', 'sah-global': 'Sah (Penerbit Global)', 'utuh': 'Utuh, penerbit tidak dikenal', 'tidak-sah': 'Tidak sah', 'tanpa-tte': 'Dokumen tanpa TTE'} %}
+    <section class="usage-section" aria-labelledby="esign-title">
+        <h2 id="esign-title">Hasil Verifikasi Esign</h2>
+        <div class="table-wrap usage-narrow">
+            <table class="data-table">
+                <thead><tr><th scope="col">Hasil Verifikasi</th><th scope="col" class="num">Jumlah</th></tr></thead>
+                <tbody>
+                    {% for kode in ['sah-psre', 'sah-global', 'utuh', 'tidak-sah', 'tanpa-tte'] if s.esign.get(kode) %}
+                    <tr><td>{{ esign_labels[kode] }}</td><td class="num">{{ s.esign[kode] }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="usage-section" aria-labelledby="catatan-title">
+        <div class="usage-section-head">
+            <h2 id="catatan-title">Catatan terbaru</h2>
+            <a class="btn btn-small" href="/pengelola/pemakaian.csv?hari={{ s.hari }}">
+                <i class="bi bi-download" aria-hidden="true"></i> Unduh CSV
+            </a>
+        </div>
+        {% if recent %}
+        <div class="table-wrap usage-scroll">
+            <table class="data-table wide">
+                <thead><tr>
+                    <th scope="col">Waktu (WIB)</th>
+                    <th scope="col">Peristiwa</th>
+                    <th scope="col">Pelaku</th>
+                    <th scope="col">Tool</th>
+                    <th scope="col">Hasil</th>
+                </tr></thead>
+                <tbody>
+                    {% for e in recent %}
+                    <tr><td class="nowrap">{{ e.waktu }}</td><td>{{ e.event }}</td><td>{{ e.user }}</td><td>{{ e.tool }}</td><td>{{ e.hasil }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if s.events|length > recent_limit %}<p class="usage-more">Menampilkan {{ recent_limit }} catatan terbaru dari {{ s.events|length }}. Semuanya ada di unduhan CSV.</p>{% endif %}
+        {% else %}
+        <p class="usage-empty">Belum ada catatan dalam rentang waktu ini.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var readout = document.getElementById("chart-readout");
+    if (!readout) return;
+    document.querySelectorAll(".usage-chart .day").forEach(function (day) {
+        day.addEventListener("pointerenter", function () {
+            readout.textContent = day.dataset.label + ": " + day.dataset.count + " pemakaian";
+        });
+        day.addEventListener("pointerleave", function () {
+            readout.textContent = readout.dataset.default;
+        });
+    });
+})();
+</script>
+{% endblock %}

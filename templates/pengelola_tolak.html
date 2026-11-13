@@ -1,0 +1,12 @@
+{% set page_title = "Pemakaian" %}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tool-page">
+    <div class="tool-header">
+        <h1>Halaman ini hanya untuk Pengelola</h1>
+        <p>Akun Anda tidak terdaftar sebagai Pengelola Tools PANRB. Hubungi pengelola aplikasi kalau Anda memerlukan akses.</p>
+    </div>
+    <a class="btn" href="{{ url_for('beranda') }}"><i class="bi bi-grid-fill" aria-hidden="true"></i> Kembali ke Beranda</a>
+</div>
+{% endblock %}

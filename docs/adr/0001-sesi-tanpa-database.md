@@ -4,6 +4,8 @@ Status: diterima (2026-11-12)
 
 Catatan (2026-11-13): aturan "login SSO untuk semua Tool" kini punya pengecualian, Tool Publik. Lihat ADR 0002.
 
+Catatan (2026-11-13): ada satu peran, Pengelola, yang ditentukan lewat daftar email di konfigurasi (`ADMIN_EMAILS`), tetap tanpa database. Pengelola hanya dapat membuka halaman Pemakaian, yang membaca berkas Catatan Pemakaian. Konsekuensi "tidak ada peran admin" dan "statistik diperoleh dengan mengolah log" di bawah tetap berlaku dalam arti itu: tidak ada tabel peran, dan halaman Pemakaian adalah pengolahan log yang dilakukan aplikasi. Mengganti Pengelola berarti mengubah konfigurasi dan menyalakan ulang aplikasi.
+
 ## Konteks
 
 Tools PANRB mewajibkan login SSO untuk semua Tool. Aplikasi rujukan kami, linkhub, memakai SSO yang sama tetapi menyimpan setiap Pengguna ke database (tabel user, peran, penonaktifan per orang, audit log) dan menerbitkan token JWT sendiri.
