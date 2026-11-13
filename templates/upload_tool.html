@@ -1,14 +1,16 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="tool-page">
+<div class="tool-page{{ ' has-notes' if notes }}">
     {% include "_tool_header.html" %}
 
     {% if notes %}
-    <div class="tool-notes">
+    <aside class="tool-notes" aria-label="Catatan">
         {{ notes|safe }}
-    </div>
+    </aside>
     {% endif %}
+
+    <div class="tool-work">
 
     <form id="tool-form" data-endpoint="{{ endpoint }}">
         {% if text_input %}
@@ -135,6 +137,7 @@
             <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
             <span><strong>Gagal.</strong> <span id="error-message"></span></span>
         </div>
+    </div>
     </div>
 </div>
 {% endblock %}

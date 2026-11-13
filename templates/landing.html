@@ -23,21 +23,23 @@
     {% endif %}
 {% endmacro %}
 
-<div class="landing-wrap">
-    <header class="landing-nav">
+<header class="landing-nav">
+    <div class="container">
         <a href="{{ url_for('landing') }}" class="brand">
-            <img src="{{ url_for('static', filename='img/logo-panrb.png') }}" alt="">
+            <img src="{{ url_for('static', filename='img/logo-panrb.png') }}" alt="" width="36" height="36">
             <span>Tools <span class="brand-accent">PANRB</span></span>
         </a>
         <button type="button" class="btn btn-ghost theme-toggle" data-theme-toggle aria-label="Ganti tema" hidden>
             <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
         </button>
         {{ login_action('', 'nav-cta') }}
-    </header>
+    </div>
+</header>
 
-    <main>
-        <section class="hero">
-            <div>
+<main>
+    <section class="hero">
+        <div class="container">
+            <div class="hero-text">
                 {% with messages = get_flashed_messages(with_categories=true) %}
                 {% for category, message in messages %}
                 <div class="alert alert-{{ 'error' if category == 'error' else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">
@@ -72,68 +74,81 @@
                 {% endif %}
             </div>
 
-            <div class="hero-card">
-                <img class="hero-logo" src="{{ url_for('static', filename='img/logo-panrb.png') }}"
-                     alt="Logo Kementerian Pendayagunaan Aparatur Negara dan Reformasi Birokrasi">
-                <div class="hero-stats">
-                    <div class="hero-stat"><b>{{ tool_count }}</b><span>Tool</span></div>
-                    <div class="hero-stat"><b>{{ tool_categories|length }}</b><span>Kategori</span></div>
+            <figure class="product-shot" data-slot="beranda" data-kind="product">
+                <img class="shot-light" src="{{ url_for('static', filename='img/landing/beranda-terang.png') }}"
+                     width="2240" height="1640" fetchpriority="high"
+                     alt="Beranda Tools PANRB: kolom pencarian Tool dan daftar Tool per Kategori">
+                <img class="shot-dark" src="{{ url_for('static', filename='img/landing/beranda-gelap.png') }}"
+                     width="2240" height="1640" loading="lazy"
+                     alt="Beranda Tools PANRB: kolom pencarian Tool dan daftar Tool per Kategori">
+            </figure>
+        </div>
+    </section>
+
+    <section class="landing-index" aria-labelledby="isi-title">
+        <div class="container">
+            <div class="index-head">
+                <h2 id="isi-title">Apa saja isinya</h2>
+                <p class="section-lead">Semua Tool terbuka setelah Anda masuk.</p>
+                <div class="index-figures">
+                    <div><b>{{ tool_count }}</b><span>Tool</span></div>
+                    <div><b>{{ tool_categories|length }}</b><span>Kategori</span></div>
                 </div>
             </div>
-        </section>
-
-        <section class="landing-section" aria-labelledby="isi-title">
-            <h2 id="isi-title">Apa saja isinya</h2>
-            <p class="section-lead">Semua Tool terbuka setelah Anda masuk.</p>
-            <div class="cat-grid">
+            <ol class="cat-index">
                 {% for cat in tool_categories %}
-                <div class="cat-card">
-                    <div class="cat-card-head">
-                        <i class="bi {{ cat.icon }}" aria-hidden="true"></i>
-                        <h3>{{ cat.name }}</h3>
-                        <span class="count">{{ cat.tools|length }} Tool</span>
-                    </div>
+                <li class="cat-row">
+                    <h3><i class="bi {{ cat.icon }}" aria-hidden="true"></i> {{ cat.name }}</h3>
                     <p>{% for tool in cat.tools[:3] %}{{ tool.name }}{{ ", " if not loop.last }}{% endfor %}{% if cat.tools|length > 3 %}, dan lainnya{% endif %}.</p>
-                </div>
+                    <span class="count">{{ cat.tools|length }} Tool</span>
+                </li>
                 {% endfor %}
-            </div>
-        </section>
+            </ol>
+        </div>
+    </section>
 
-        <section class="landing-band" aria-labelledby="janji-title">
+    <section class="landing-band" aria-labelledby="janji-title">
+        <div class="container">
             <h2 id="janji-title">Yang perlu Anda tahu sebelum masuk</h2>
             <p class="section-lead">Tiga hal tentang cara aplikasi ini memperlakukan berkas dan data Anda.</p>
             <div class="promise-grid">
                 <div class="promise">
-                    <i class="bi bi-file-earmark-x-fill" aria-hidden="true"></i>
-                    <div>
-                        <h3>Berkas tidak disimpan</h3>
-                        <p>Berkas yang Anda unggah diproses lalu langsung dibuang. Tidak ada salinan yang tertinggal di server.</p>
-                    </div>
+                    <h3><i class="bi bi-file-earmark-x-fill" aria-hidden="true"></i> Berkas tidak disimpan</h3>
+                    <p>Berkas yang Anda unggah diproses lalu langsung dibuang. Tidak ada salinan yang tertinggal di server.</p>
                 </div>
                 <div class="promise">
-                    <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
-                    <div>
-                        <h3>Hanya untuk pegawai</h3>
-                        <p>Akses dibatasi untuk akun SSO dengan email {% for d in allowed_domains %}@{{ d }}{{ ", " if not loop.last }}{% endfor %}.</p>
-                    </div>
+                    <h3><i class="bi bi-person-badge-fill" aria-hidden="true"></i> Hanya untuk pegawai</h3>
+                    <p>Akses dibatasi untuk akun SSO dengan email {% for d in allowed_domains %}@{{ d }}{{ ", " if not loop.last }}{% endfor %}.</p>
                 </div>
                 <div class="promise">
-                    <i class="bi bi-journal-text" aria-hidden="true"></i>
-                    <div>
-                        <h3>Pemakaian dicatat</h3>
-                        <p>Aplikasi mencatat siapa memakai Tool apa dan kapan. Nama dan isi berkas tidak pernah dicatat.</p>
-                    </div>
+                    <h3><i class="bi bi-journal-text" aria-hidden="true"></i> Pemakaian dicatat</h3>
+                    <p>Aplikasi mencatat siapa memakai Tool apa dan kapan. Nama dan isi berkas tidak pernah dicatat.</p>
                 </div>
             </div>
-        </section>
-    </main>
+        </div>
+    </section>
 
-    <footer class="landing-footer">
+    {% if sso_configured %}
+    <section class="landing-close" aria-label="Masuk">
+        <div class="container">
+            <p>Khusus pegawai: masuk dengan akun {% for d in allowed_domains %}@{{ d }}{{ ", " if not loop.last }}{% endfor %}.</p>
+            {{ login_action('btn-lg') }}
+        </div>
+    </section>
+    {% endif %}
+</main>
+
+<footer class="landing-footer">
+    <div class="container">
+        <a href="{{ url_for('landing') }}" class="brand" aria-label="Tools PANRB, ke awal halaman">
+            <img src="{{ url_for('static', filename='img/logo-panrb.png') }}" alt="" width="32" height="32">
+            <span>Tools <span class="brand-accent">PANRB</span></span>
+        </a>
         <span>Kementerian Pendayagunaan Aparatur Negara dan Reformasi Birokrasi</span>
-        <span>Dikembangkan dari proyek sumber terbuka
+        <span class="attribution">Dikembangkan dari proyek sumber terbuka
             <a href="https://github.com/listyantidewi1/your-everyday-tools" rel="noopener">Your Everyday Tools</a>.</span>
-    </footer>
-</div>
+    </div>
+</footer>
 <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 </html>
