@@ -2,6 +2,28 @@
 
 All notable changes to **Your Everyday Tools** are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project loosely follows [Semantic Versioning](https://semver.org/).
 
+## [Tools PANRB 1.1.0] — 2026-11-13
+
+### Ditambahkan
+- **Verifikasi Esign**, Tool Publik pertama, di `/verifikasi-esign`: memeriksa Tanda Tangan Elektronik (TTE) di dalam PDF dan dapat dipakai Pengunjung tanpa masuk. Hasil per TTE: Sah (PSrE), Sah (Penerbit Global), Utuh penerbit tidak dikenal, atau Tidak sah. Sertifikat tepercaya dibaca dari map `trust/`. Lihat ADR 0002.
+- Catatan Pemakaian kini mencatat Pengunjung (tanpa email dan tanpa alamat IP) dan jumlah TTE per Hasil Verifikasi.
+- **Pilihan tema terang/gelap** di Landing Page dan bilah atas aplikasi. Pilihan disimpan per browser dan dipasang sebelum halaman tampil.
+- **ODA File Converter opsional** di image Docker untuk berkas DWG: taruh paket `.deb` di `vendor/oda/` lalu bangun ulang.
+- **Deploy produksi** di server 192.168.66.142 (`/root/apps/toolpanrb`) di belakang proxy `https://tools.menpan.go.id`, dengan deploy key read-only.
+
+### Diubah
+- **Redesign penuh** Landing Page, Beranda, dan layar Tool: token warna OKLCH condong ke merah PANRB; merah hanya untuk aksi utama, pilihan, dan fokus.
+- **Beranda** menampilkan katalog sebagai indeks baris per Kategori, bukan 88 kartu.
+- **Tool unggah** menjadi meja kerja: catatan Tool pindah ke kolom samping di layar lebar.
+- **Landing Page** memakai tangkapan layar Beranda yang asli (terang dan gelap), indeks 11 Kategori, pita tiga janji, dan tombol masuk di penutup.
+- **Image Docker** dua tahap, berjalan sebagai pengguna biasa, dengan healthcheck `/healthz`; batas waktu gunicorn 600 detik; Catatan Pemakaian dan cache model disimpan di volume.
+
+### Diperbaiki
+- Tool **Audio & Video** di Docker (ffmpeg belum terpasang) dan **OCR bahasa Indonesia** (data bahasa belum ada).
+- Laci menu di ponsel tidak lagi melewati tepi layar dan tidak terjangkau fokus sebelum dibuka.
+- Kontras tepi kolom isian di Tool editor; tinggi kolom isian dan pilihan disamakan.
+- Pengujian autentikasi tidak lagi terpengaruh `.env` lokal.
+
 ## [Tools PANRB 1.0.0] — 2026-11-12
 
 Mulai dari sini proyek ini menjadi **Tools PANRB**, salinan Your Everyday Tools untuk Kementerian PANRB. Entri di bawah bagian ini adalah riwayat proyek sumber.

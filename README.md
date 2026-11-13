@@ -17,7 +17,7 @@ Lihat [CHANGELOG.md](CHANGELOG.md) untuk riwayat perubahan, [CONTEXT.md](CONTEXT
 
 | Siapa | Apa yang bisa dilihat |
 | --- | --- |
-| **Pengunjung** (belum masuk) | Hanya Landing Page di `/` |
+| **Pengunjung** (belum masuk) | Landing Page di `/` dan Tool Publik: Verifikasi Esign di `/verifikasi-esign` |
 | **Pengguna** (sudah masuk lewat SSO, email `@menpan.go.id`) | Beranda di `/tools` dan semua Tool |
 
 - Masuk memakai SSO dengan OAuth2 Authorization Code + PKCE. Penukaran kode dilakukan di server.
@@ -25,7 +25,8 @@ Lihat [CHANGELOG.md](CHANGELOG.md) untuk riwayat perubahan, [CONTEXT.md](CONTEXT
 - Keluar mengakhiri sesi aplikasi dan sesi SSO.
 - Tanpa konfigurasi SSO, aplikasi tertutup: Landing Page tetap tampil, tetapi tidak ada yang bisa masuk.
 - Berkas yang diunggah diproses di memori atau folder sementara, lalu dibuang.
-- **Catatan Pemakaian** ditulis ke log: siapa memakai Tool apa dan kapan, tanpa nama atau isi berkas.
+- **Catatan Pemakaian** ditulis ke log: siapa memakai Tool apa dan kapan, tanpa nama atau isi berkas. Pengunjung dicatat sebagai `pengunjung`, tanpa alamat IP.
+- **Tool Publik** dibatasi untuk Pengunjung: satu berkas maksimal 20 MB, dan 10 verifikasi per menit per alamat IP (ADR 0002).
 
 ---
 
@@ -88,6 +89,8 @@ Semua konfigurasi dibaca dari variabel lingkungan (atau berkas `.env`). Contoh l
 | `DEV_LOGIN` | `false` | Mode pengembangan; hanya berlaku di `localhost`. |
 | `USAGE_LOG_FILE` | (kosong) | Berkas tambahan untuk Catatan Pemakaian. Tanpa ini, catatan hanya ke stderr. |
 | `TRUST_PROXY` | `false` | Nyalakan kalau aplikasi berada di belakang reverse proxy atau load balancer. |
+| `ESIGN_TRUST_DIR` | `./trust` | Map sertifikat tepercaya untuk Verifikasi Esign (`psre/` dan `global/`). Lihat `trust/README.md`. |
+| `ESIGN_REVOCATION_TIMEOUT` | `5` | Batas waktu (detik) saat menanyakan status pencabutan sertifikat ke penerbit. |
 
 ### Mendaftarkan client SSO
 
@@ -104,9 +107,18 @@ Setelah itu isi `SSO_CLIENT_ID` dan `SSO_CLIENT_SECRET`. Jangan pernah meng-comm
 2026-11-12 22:40:01,123 usage event=masuk user=nama@menpan.go.id tool=-
 2026-11-12 22:40:09,456 usage event=buka user=nama@menpan.go.id tool=/text/json-formatter
 2026-11-12 22:41:30,789 usage event=proses user=nama@menpan.go.id tool=/pdf/merge
+2026-11-13 09:12:44,310 usage event=proses user=pengunjung tool=/verifikasi-esign hasil=sah-psre:2
 ```
 
-`proses` dicatat untuk setiap pemrosesan yang berhasil di Tool yang bekerja di server. `buka` dicatat saat halaman Tool yang bekerja di browser dibuka.
+`proses` dicatat untuk setiap pemrosesan yang berhasil di Tool yang bekerja di server. `buka` dicatat saat halaman Tool yang bekerja di browser dibuka. Untuk Verifikasi Esign, `hasil` memuat jumlah TTE per Hasil Verifikasi (`sah-psre`, `sah-global`, `utuh`, `tidak-sah`, atau `tanpa-tte`).
+
+Cara melihatnya di server Docker:
+
+```bash
+docker compose logs app | grep ' usage '                 # dari log kontainer
+docker compose exec app cat /data/logs/usage.log         # dari volume, bertahan saat kontainer dibuat ulang
+docker compose exec app tail -f /data/logs/usage.log     # memantau langsung
+```
 
 ---
 
@@ -177,6 +189,7 @@ Nama dan deskripsi di antarmuka sudah berbahasa Indonesia. Tabel di bawah masih 
 | **Protect PDF**    | Encrypt a PDF with user and owner passwords (AES-256)                                                   |
 | **Unlock PDF**     | Remove password protection from a PDF                                                                   |
 | **Sign PDF**       | Stamp a signature image (PNG/JPG) onto selected pages with position, width, margin, and opacity control |
+| **Verifikasi Esign** | Tool Publik. Memeriksa Tanda Tangan Elektronik (TTE) di dalam PDF: penanda tangan, waktu, penerbit sertifikat, dan keutuhan dokumen. Butuh sertifikat tepercaya di `trust/` |
 
 ### Image Tools
 
@@ -343,12 +356,15 @@ tools-panrb/
 ├── app.py                 # Aplikasi Flask dan pendaftaran blueprint
 ├── auth.py                # SSO, penjaga login, sesi, Catatan Pemakaian
 ├── catalog.py             # Daftar Kategori dan Tool (nama Indonesia + Inggris)
+├── esign_verify.py        # Mesin Verifikasi Esign (pyHanko)
+├── trust/                 # Sertifikat tepercaya: psre/ dan global/
 ├── routes/                # Satu berkas per Kategori
 ├── utils/file_utils.py
 ├── templates/
 │   ├── landing.html       # Landing Page (Pengunjung)
 │   ├── index.html         # Beranda (Pengguna)
 │   ├── base.html          # Kerangka: sidebar, bilah atas, menu Pengguna
+│   ├── public_base.html   # Kerangka Tool Publik bagi Pengunjung, tanpa sidebar
 │   ├── upload_tool.html   # Template bersama untuk Tool yang mengunggah berkas
 │   ├── _tool_header.html  # Judul dan deskripsi Tool dari katalog
 │   └── tools/             # Template Tool yang bekerja di browser

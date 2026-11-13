@@ -16,7 +16,7 @@ function openSidebar() {
 
 function closeSidebar() {
     const sidebar = document.getElementById("sidebar");
-    if (!sidebar.classList.contains("open")) return;
+    if (!sidebar || !sidebar.classList.contains("open")) return;
     sidebar.classList.remove("open");
     document.getElementById("overlay").classList.remove("open");
     document.body.classList.remove("nav-open");

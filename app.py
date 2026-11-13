@@ -38,6 +38,7 @@ from routes.spreadsheet_tools import bp as spreadsheet_bp
 from routes.dev_tools import bp as dev_bp
 from routes.archive_tools import bp as archive_bp
 from routes.media_tools import bp as media_bp
+from routes.esign_tools import bp as esign_bp
 
 app.register_blueprint(convert_bp, url_prefix="/convert")
 app.register_blueprint(pdf_bp, url_prefix="/pdf")
@@ -50,6 +51,7 @@ app.register_blueprint(spreadsheet_bp, url_prefix="/spreadsheet")
 app.register_blueprint(dev_bp, url_prefix="/dev")
 app.register_blueprint(archive_bp, url_prefix="/archive")
 app.register_blueprint(media_bp, url_prefix="/media")
+app.register_blueprint(esign_bp)  # Tool Publik, alamatnya /verifikasi-esign
 
 if __name__ == "__main__":
     import os

@@ -17,10 +17,10 @@ import urllib.request
 from datetime import timedelta
 
 from flask import (
-    flash, jsonify, redirect, render_template, request, session, url_for,
+    flash, g, jsonify, redirect, render_template, request, session, url_for,
 )
 
-from catalog import TOOL_CATEGORIES, TOOL_COUNT, TOOLS_BY_PATH
+from catalog import PUBLIC_TOOL_PATHS, TOOL_CATEGORIES, TOOL_COUNT, TOOLS_BY_PATH
 
 log = logging.getLogger("tools_panrb.auth")
 usage_log = logging.getLogger("tools_panrb.usage")
@@ -169,12 +169,16 @@ def start_session(cfg, user):
     session.permanent = True
 
 
-def record_usage(event, user, tool=None):
-    """Catatan Pemakaian: siapa, peristiwa apa, Tool apa. Tanpa nama atau isi berkas."""
-    usage_log.info(
-        "event=%s user=%s tool=%s",
-        event, (user or {}).get("email", "-"), tool or "-",
-    )
+def record_usage(event, user, tool=None, detail=None):
+    """Catatan Pemakaian: siapa, peristiwa apa, Tool apa. Tanpa nama atau isi berkas.
+
+    Pengunjung (tanpa sesi) dicatat sebagai "pengunjung", tanpa email dan tanpa alamat IP.
+    """
+    who = (user or {}).get("email") or ("pengunjung" if user is None else "-")
+    line = "event=%s user=%s tool=%s" % (event, who, tool or "-")
+    if detail:
+        line += " hasil=%s" % detail
+    usage_log.info(line)
 
 
 def _request_is_local():
@@ -259,11 +263,16 @@ def init_auth(app):
             "current_user": current_user(),
             "current_tool": tool,
             "current_category": cat,
+            "sso_configured": cfg["sso_configured"],
+            "public_tools": {
+                tool["id"]: tool for path, (_, tool) in TOOLS_BY_PATH.items()
+                if path in PUBLIC_TOOL_PATHS
+            },
         }
 
     @app.before_request
     def require_login():
-        if request.endpoint in PUBLIC_ENDPOINTS:
+        if request.endpoint in PUBLIC_ENDPOINTS or request.path in PUBLIC_TOOL_PATHS:
             return None
         if current_user():
             return None
@@ -278,11 +287,11 @@ def init_auth(app):
     @app.after_request
     def log_tool_usage(response):
         if response.status_code == 200 and request.path in TOOLS_BY_PATH:
-            user = session.get("user")
-            if user:
+            user = current_user()
+            if user or request.path in PUBLIC_TOOL_PATHS:
                 is_server_tool = request.path in server_tool_paths()
                 if request.method == "POST":
-                    record_usage("proses", user, request.path)
+                    record_usage("proses", user, request.path, g.get("usage_detail"))
                 elif request.method == "GET" and not is_server_tool:
                     record_usage("buka", user, request.path)
         return response

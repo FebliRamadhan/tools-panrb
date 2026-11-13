@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("tp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+    <title>{% block title %}{% if current_tool %}{{ current_tool.name }} · {% endif %}Tools PANRB{% endblock %}</title>
+    {% if current_tool %}<meta name="description" content="{{ current_tool.desc }}. Dapat dipakai tanpa masuk.">{% endif %}
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo-panrb.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+{# Kerangka untuk Pengunjung yang membuka Tool Publik: tanpa sidebar, dengan pintu masuk SSO. #}
+<body class="landing public-tool">
+<header class="landing-nav">
+    <div class="container">
+        <a href="{{ url_for('landing') }}" class="brand">
+            <img src="{{ url_for('static', filename='img/logo-panrb.png') }}" alt="" width="36" height="36">
+            <span>Tools <span class="brand-accent">PANRB</span></span>
+        </a>
+        <button type="button" class="btn btn-ghost theme-toggle" data-theme-toggle aria-label="Ganti tema" hidden>
+            <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+        </button>
+        {% if sso_configured %}
+        <a class="btn nav-cta" href="{{ url_for('login', next=request.path) }}">
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Masuk dengan SSO
+        </a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="public-main">
+    <div class="container">
+        {% block content %}{% endblock %}
+        <p class="public-invite">Pegawai PANRB?
+            <a href="{{ url_for('landing') }}">Masuk untuk memakai {{ tool_count - 1 }} Tool lainnya.</a></p>
+    </div>
+</main>
+
+<div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
+<div id="toast" class="toast" aria-hidden="true"></div>
+
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

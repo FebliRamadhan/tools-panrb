@@ -2,6 +2,8 @@
 
 Status: diterima (2026-11-12)
 
+Catatan (2026-11-13): aturan "login SSO untuk semua Tool" kini punya pengecualian, Tool Publik. Lihat ADR 0002.
+
 ## Konteks
 
 Tools PANRB mewajibkan login SSO untuk semua Tool. Aplikasi rujukan kami, linkhub, memakai SSO yang sama tetapi menyimpan setiap Pengguna ke database (tabel user, peran, penonaktifan per orang, audit log) dan menerbitkan token JWT sendiri.

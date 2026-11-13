@@ -83,9 +83,16 @@ def test_semua_rute_selain_publik_terkunci(client):
     for rule in real_app.url_map.iter_rules():
         if rule.endpoint in auth.PUBLIC_ENDPOINTS or rule.arguments:
             continue
+        if rule.rule in auth.PUBLIC_TOOL_PATHS:   # Tool Publik, diuji di test_esign.py
+            continue
         for method in rule.methods & {"GET", "POST"}:
             resp = client.open(rule.rule, method=method)
             assert resp.status_code in (302, 401), (method, rule.rule, resp.status_code)
+
+
+def test_hanya_satu_tool_publik():
+    """Menambah Tool Publik adalah keputusan sadar (ADR 0002), bukan efek samping."""
+    assert auth.PUBLIC_TOOL_PATHS == {"/verifikasi-esign"}
 
 
 # ── Alur masuk ───────────────────────────────────
