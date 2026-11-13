@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}JSON Formatter - EveryTools{% endblock %}
-{% block top_title %}JSON Formatter{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>JSON Formatter</h1>
-        <p>Format, validate, and minify JSON data</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="split-pane">
         <div class="pane">
             <div class="pane-header">

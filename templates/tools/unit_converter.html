@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Unit Converter - EveryTools{% endblock %}
-{% block top_title %}Unit Converter{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>Unit Converter</h1>
-        <p>Convert between common units of measurement</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="form-group">
         <label for="uc-category">Category</label>
         <select id="uc-category" onchange="loadUnits()">

@@ -1,28 +1,85 @@
 {% extends "base.html" %}
-{% block title %}Your Everyday Tools{% endblock %}
+{% block title %}Beranda · Tools PANRB{% endblock %}
 
 {% block content %}
-<div class="home-hero">
-    <h1>Your Everyday Tools</h1>
-    <p>All the utilities you need, in one place.</p>
+<div class="page-head">
+    <h1>Halo, {{ current_user.name.split(' ')[0] }}</h1>
+    <p>{{ tool_count }} Tool dalam {{ tool_categories|length }} Kategori. Cari yang Anda butuhkan, atau telusuri per Kategori.</p>
 </div>
 
+<div class="search-box" role="search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <label for="tool-search" class="sr-only">Cari Tool</label>
+    <input type="search" id="tool-search" placeholder="Cari Tool, mis. gabung PDF, kompres gambar, JSON" autocomplete="off" spellcheck="false">
+    <kbd aria-hidden="true">/</kbd>
+</div>
+<p class="search-count" id="search-count" aria-live="polite"></p>
+
 {% for cat in tool_categories %}
-<div class="category-section">
-    <div class="category-title">
-        <i class="bi {{ cat.icon }}"></i> {{ cat.name }}
-    </div>
-    <div class="tools-grid">
+<section class="category-section" data-category>
+    <h2 class="category-title">
+        <i class="bi {{ cat.icon }}" aria-hidden="true"></i> {{ cat.name }}
+        <span class="count">{{ cat.tools|length }}</span>
+    </h2>
+    <ul class="tools-grid">
         {% for tool in cat.tools %}
-        <a href="/{{ cat.id }}/{{ tool.id }}" class="tool-card">
-            <div class="card-icon"><i class="bi {{ tool.icon }}"></i></div>
-            <div class="card-body">
+        <li><a href="{{ tool.path }}" class="tool-card" data-tool
+           data-search="{{ (tool.name ~ ' ' ~ tool.en ~ ' ' ~ tool.desc ~ ' ' ~ cat.name)|lower }}">
+            <span class="card-icon"><i class="bi {{ tool.icon }}" aria-hidden="true"></i></span>
+            <span class="card-body">
                 <h3>{{ tool.name }}</h3>
                 <p>{{ tool.desc }}</p>
-            </div>
-        </a>
+            </span>
+        </a></li>
         {% endfor %}
-    </div>
-</div>
+    </ul>
+</section>
 {% endfor %}
+
+<div class="empty-state" id="search-empty" hidden>
+    <i class="bi bi-search" aria-hidden="true"></i>
+    Tidak ada Tool yang cocok dengan pencarian itu. Coba kata lain, dalam bahasa Indonesia atau Inggris.
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const input = document.getElementById("tool-search");
+    const cards = Array.from(document.querySelectorAll("[data-tool]"));
+    const sections = Array.from(document.querySelectorAll("[data-category]"));
+    const empty = document.getElementById("search-empty");
+    const count = document.getElementById("search-count");
+
+    function filter() {
+        const terms = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        let shown = 0;
+        cards.forEach(card => {
+            const hit = terms.every(t => card.dataset.search.includes(t));
+            card.hidden = !hit;
+            if (hit) shown++;
+        });
+        sections.forEach(s => { s.hidden = !s.querySelector("[data-tool]:not([hidden])"); });
+        empty.hidden = shown !== 0;
+        count.textContent = terms.length ? shown + " Tool ditemukan" : "";
+    }
+
+    input.addEventListener("input", filter);
+    input.addEventListener("keydown", e => {
+        if (e.key === "Escape") { input.value = ""; filter(); }
+        if (e.key === "Enter") {
+            const first = cards.find(c => !c.hidden);
+            if (first && input.value.trim()) window.location.href = first.href;
+        }
+    });
+    // "/" memindahkan fokus ke pencarian, kecuali saat sedang mengetik di tempat lain.
+    document.addEventListener("keydown", e => {
+        if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target;
+        if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+        e.preventDefault();
+        input.focus();
+    });
+})();
+</script>
 {% endblock %}

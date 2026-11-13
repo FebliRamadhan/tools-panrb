@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Markdown to PDF - EveryTools{% endblock %}
-{% block top_title %}Markdown to PDF{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>Markdown to PDF</h1>
-        <p>Paste or type Markdown and export it as a formatted PDF</p>
-    </div>
+    {% include "_tool_header.html" %}
 
     <div style="display:flex;gap:.5rem;margin-bottom:.6rem;flex-wrap:wrap;align-items:center">
         <label>Page size:

@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Date Calculator - EveryTools{% endblock %}
-{% block top_title %}Date Calculator{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>Date Calculator</h1>
-        <p>Calculate differences between dates or add/subtract days</p>
-    </div>
+    {% include "_tool_header.html" %}
 
     <div class="calc-section">
         <h3>Difference between two dates</h3>

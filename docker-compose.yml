@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    image: tools-panrb:latest
+    ports:
+      - "${HOST_PORT:-5002}:5002"
+    env_file:
+      - .env
+    environment:
+      # Catatan Pemakaian disimpan ke volume, selain ke log kontainer.
+      USAGE_LOG_FILE: /data/logs/usage.log
+    volumes:
+      - usage-logs:/data/logs
+      - model-cache:/data/u2net
+    init: true
+    restart: unless-stopped
+
+volumes:
+  usage-logs:
+  model-cache:

@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}CSS Formatter - EveryTools{% endblock %}
-{% block top_title %}CSS Formatter{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>CSS Formatter</h1>
-        <p>Beautify or minify CSS</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="split-pane">
         <div class="pane">
             <div class="pane-header">

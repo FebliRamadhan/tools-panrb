@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Hash Generator - EveryTools{% endblock %}
-{% block top_title %}Hash Generator{% endblock %}
 
 {% block content %}
 <div class="client-tool">
-    <div class="tool-header">
-        <h1>Hash Generator</h1>
-        <p>Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from text</p>
-    </div>
+    {% include "_tool_header.html" %}
 
     <div class="form-group">
         <label for="hash-input">Input Text</label>

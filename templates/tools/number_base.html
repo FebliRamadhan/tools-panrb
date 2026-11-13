@@ -1,13 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Number Base Converter - EveryTools{% endblock %}
-{% block top_title %}Number Base Converter{% endblock %}
 
 {% block content %}
 <div class="client-tool" style="max-width:500px">
-    <div class="tool-header">
-        <h1>Number Base Converter</h1>
-        <p>Convert between decimal, binary, octal, and hexadecimal</p>
-    </div>
+    {% include "_tool_header.html" %}
     <div class="form-group">
         <label for="nb-dec">Decimal (base 10)</label>
         <input type="text" id="nb-dec" placeholder="e.g. 255" oninput="fromBase('dec')">
