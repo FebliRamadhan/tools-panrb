@@ -20,6 +20,7 @@ All notable changes to **Your Everyday Tools** are documented here. The format i
 - **Image Docker** dua tahap, berjalan sebagai pengguna biasa, dengan healthcheck `/healthz`; batas waktu gunicorn 600 detik; Catatan Pemakaian dan cache model disimpan di volume.
 
 ### Diperbaiki
+- **Keluar** tidak lagi berakhir di halaman JSON milik SSO. Aplikasi mengakhiri sesi SSO dari sisi server, menghapus cookie-nya, lalu kembali ke Landing Page.
 - Tool **Audio & Video** di Docker (ffmpeg belum terpasang) dan **OCR bahasa Indonesia** (data bahasa belum ada).
 - Laci menu di ponsel tidak lagi melewati tepi layar dan tidak terjangkau fokus sebelum dibuka.
 - Kontras tepi kolom isian di Tool editor; tinggi kolom isian dan pilihan disamakan.

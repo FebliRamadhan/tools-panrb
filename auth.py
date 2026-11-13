@@ -64,17 +64,45 @@ def load_config():
             if d.strip()
         ],
         "session_hours": float(_env("SESSION_HOURS", "8")),
+        # Cookie sesi milik SSO. Bila aplikasi berada di domain yang sama dengan SSO
+        # (mis. tools.menpan.go.id dan auth.menpan.go.id), browser ikut mengirimnya ke sini.
+        "sso_cookie": _env("SSO_SESSION_COOKIE", "sada_sid"),
         # Pengelola: Pengguna yang boleh melihat halaman Pemakaian.
         "admin_emails": {
             e.strip().lower() for e in _env("ADMIN_EMAILS").split(",") if e.strip()
         },
     }
     cfg["sso_configured"] = bool(cfg["client_id"] and cfg["client_secret"])
+    # Domain cookie SSO: induk dari host SSO (auth.menpan.go.id -> .menpan.go.id).
+    sso_host = urllib.parse.urlsplit(cfg["logout_url"]).hostname or ""
+    cfg["sso_cookie_domain"] = _env("SSO_COOKIE_DOMAIN") or (
+        "." + sso_host.split(".", 1)[1] if sso_host.count(".") >= 2 else ""
+    )
     app_host = urllib.parse.urlsplit(app_url).hostname or ""
     # Mode pengembangan harus dinyalakan sengaja DAN aplikasi memang dipasang di localhost.
     cfg["dev_login"] = _flag("DEV_LOGIN") and app_host in LOCAL_HOSTS
     cfg["dev_login_requested"] = _flag("DEV_LOGIN")
     return cfg
+
+
+def sso_end_session(cfg, cookie_value):
+    """Akhiri sesi SSO dari sisi server.
+
+    Alamat logout SSO hanya membalas JSON dan tidak mengarahkan kembali ke
+    aplikasi, jadi browser tidak dikirim ke sana. Server yang memanggilnya,
+    dengan cookie sesi SSO milik Pengguna. Gagal di sini tidak menggagalkan keluar.
+    """
+    req = urllib.request.Request(
+        cfg["logout_url"],
+        headers={"Accept": "application/json",
+                 "Cookie": "%s=%s" % (cfg["sso_cookie"], cookie_value)},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status == 200
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        log.warning("Sesi SSO tidak bisa diakhiri: %s", exc)
+        return False
 
 
 # ── PKCE ─────────────────────────────────────────
@@ -415,15 +443,15 @@ def init_auth(app):
         if user:
             record_usage("keluar", user)
         flash("Anda sudah keluar.", "info")
-        landing_url = cfg["app_url"] + url_for("landing")
-        if user and not was_dev and cfg["sso_configured"] and cfg["logout_url"]:
-            # Akhiri juga sesi SSO, lalu kembali ke Landing Page.
-            params = {
-                "client_id": cfg["client_id"],
-                "post_logout_redirect_uri": landing_url,
-                "redirect_uri": landing_url,
-            }
-            return redirect(cfg["logout_url"] + "?" + urllib.parse.urlencode(params))
-        return redirect(url_for("landing"))
+        resp = redirect(url_for("landing"))
+        sso_cookie = request.cookies.get(cfg["sso_cookie"])
+        if user and not was_dev and cfg["sso_configured"] and cfg["logout_url"] and sso_cookie:
+            # Akhiri juga sesi SSO, lalu hapus cookie-nya dari browser.
+            sso_end_session(cfg, sso_cookie)
+            host = (request.host or "").rsplit(":", 1)[0]
+            domain = cfg["sso_cookie_domain"]
+            if domain and ("." + host).endswith(domain):
+                resp.delete_cookie(cfg["sso_cookie"], path="/", domain=domain)
+        return resp
 
     return cfg

@@ -23,7 +23,7 @@ Lihat [CHANGELOG.md](CHANGELOG.md) untuk riwayat perubahan, [CONTEXT.md](CONTEXT
 
 - Masuk memakai SSO dengan OAuth2 Authorization Code + PKCE. Penukaran kode dilakukan di server.
 - Sesi disimpan di cookie bertanda tangan dan berakhir 8 jam setelah masuk. Tidak ada database.
-- Keluar mengakhiri sesi aplikasi dan sesi SSO.
+- Keluar mengakhiri sesi aplikasi dan sesi SSO, lalu kembali ke Landing Page. Alamat logout SSO hanya membalas JSON, jadi server yang memanggilnya dengan cookie sesi SSO Pengguna; ini hanya berlaku kalau aplikasi dipasang di domain yang sama dengan SSO (mis. `tools.menpan.go.id`).
 - Tanpa konfigurasi SSO, aplikasi tertutup: Landing Page tetap tampil, tetapi tidak ada yang bisa masuk.
 - Berkas yang diunggah diproses di memori atau folder sementara, lalu dibuang.
 - **Catatan Pemakaian** ditulis ke log: siapa memakai Tool apa dan kapan, tanpa nama atau isi berkas. Pengunjung dicatat sebagai `pengunjung`, tanpa alamat IP.
@@ -87,6 +87,8 @@ Semua konfigurasi dibaca dari variabel lingkungan (atau berkas `.env`). Contoh l
 | `SSO_SCOPES` | `openid profile email` | Scope yang diminta. |
 | `ALLOWED_EMAIL_DOMAINS` | `menpan.go.id` | Domain email yang boleh masuk, dipisah koma. |
 | `SESSION_HOURS` | `8` | Lama sesi sejak masuk. |
+| `SSO_SESSION_COOKIE` | `sada_sid` | Nama cookie sesi milik SSO, dipakai saat keluar untuk mengakhiri sesi SSO. |
+| `SSO_COOKIE_DOMAIN` | induk host SSO (`.menpan.go.id`) | Domain cookie sesi SSO yang dihapus saat keluar. |
 | `DEV_LOGIN` | `false` | Mode pengembangan; hanya berlaku di `localhost`. |
 | `USAGE_LOG_FILE` | (kosong) | Berkas tambahan untuk Catatan Pemakaian. Tanpa ini, catatan hanya ke stderr. |
 | `ADMIN_EMAILS` | (kosong) | Email Pengelola, dipisah koma. Pengelola dapat membuka halaman Pemakaian. Kosong berarti tidak ada yang bisa membukanya. |
