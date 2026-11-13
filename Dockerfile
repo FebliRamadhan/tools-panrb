@@ -37,6 +37,27 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libcairo2 \
     && rm -rf /var/lib/apt/lists/*
 
+# Opsional: ODA File Converter untuk berkas DWG.
+# Taruh paket .deb Linux dari opendesign.com di vendor/oda/ sebelum build.
+# Tanpa paket itu image tetap jadi; DXF jalan, DWG ditolak dengan pesan jelas.
+# ODA adalah aplikasi Qt, jadi dibungkus xvfb-run agar bisa jalan tanpa layar.
+COPY vendor/oda/ /tmp/oda/
+RUN set -e; \
+    if ls /tmp/oda/*.deb >/dev/null 2>&1; then \
+        apt-get update; \
+        apt-get install -y --no-install-recommends xvfb xauth /tmp/oda/*.deb; \
+        pkg="$(dpkg-deb -f /tmp/oda/*.deb Package)"; \
+        bin="$(dpkg -L "$pkg" | grep -E '/ODAFileConverter$' | while read f; do [ -f "$f" ] && [ -x "$f" ] && echo "$f"; done | head -n 1)"; \
+        [ -n "$bin" ] || { echo "ODAFileConverter tidak ditemukan di paket $pkg" >&2; exit 1; }; \
+        printf '#!/bin/sh\nexec xvfb-run -a "%s" "$@"\n' "$bin" > /usr/local/bin/ODAFileConverter; \
+        chmod 755 /usr/local/bin/ODAFileConverter; \
+        rm -rf /var/lib/apt/lists/*; \
+        echo "ODA File Converter terpasang: $bin"; \
+    else \
+        echo "vendor/oda/ tanpa paket .deb: DWG tidak didukung di image ini"; \
+    fi; \
+    rm -rf /tmp/oda
+
 # Jalan sebagai pengguna biasa, bukan root.
 RUN useradd --create-home --uid 1000 app \
     && mkdir -p /data/logs /data/u2net \

@@ -66,7 +66,7 @@ Image sudah berisi ffmpeg (Tool Audio & Video), Tesseract dengan bahasa Inggris 
 - **Model Hapus Latar** diunduh sekali saat pertama dipakai, lalu disimpan di volume `model-cache`.
 - **`HOST_PORT`** mengubah port di mesin host (default `5002`).
 - **`WEB_CONCURRENCY`** mengubah jumlah worker gunicorn (default `4`; tiap worker memakai sekitar 400 MB).
-- Konversi DWG masih butuh ODA File Converter, yang tidak ada di image.
+- **DWG** butuh ODA File Converter. Taruh paket `.deb` Linux-nya di `vendor/oda/` lalu bangun ulang; tanpa paket itu image tetap jadi dan DXF tetap bisa. Petunjuk di [vendor/oda/README.md](vendor/oda/README.md).
 
 ---
 
