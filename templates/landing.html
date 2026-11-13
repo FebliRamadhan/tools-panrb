@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var t=localStorage.getItem("tp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
     <title>Tools PANRB</title>
     <meta name="description" content="Kumpulan utilitas kerja sehari-hari untuk pegawai Kementerian PANRB.">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo-panrb.png') }}">
@@ -10,13 +11,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="landing">
-{% macro login_action(size='') %}
+{% macro login_action(size='', extra='') %}
     {% if sso_configured %}
-    <a class="btn btn-primary {{ size }}" href="{{ url_for('login', next=next_url) if next_url else url_for('login') }}">
+    <a class="btn btn-primary {{ size }} {{ extra }}" href="{{ url_for('login', next=next_url) if next_url else url_for('login') }}">
         <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Masuk dengan SSO
     </a>
     {% else %}
-    <button type="button" class="btn btn-primary {{ size }}" disabled aria-describedby="sso-missing">
+    <button type="button" class="btn btn-primary {{ size }} {{ extra }}" disabled aria-describedby="sso-missing">
         <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Masuk dengan SSO
     </button>
     {% endif %}
@@ -28,7 +29,10 @@
             <img src="{{ url_for('static', filename='img/logo-panrb.png') }}" alt="">
             <span>Tools <span class="brand-accent">PANRB</span></span>
         </a>
-        {{ login_action() }}
+        <button type="button" class="btn btn-ghost theme-toggle" data-theme-toggle aria-label="Ganti tema" hidden>
+            <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+        </button>
+        {{ login_action('', 'nav-cta') }}
     </header>
 
     <main>
@@ -43,12 +47,8 @@
                 {% endfor %}
                 {% endwith %}
 
-                <span class="hero-eyebrow"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Khusus pegawai Kementerian PANRB</span>
-                <h1>Perkakas kerja harian, dalam <span class="brand-accent">satu tempat</span>.</h1>
-                <p class="hero-lead">
-                    Gabung dan kompres PDF, ubah format dokumen dan gambar, olah spreadsheet,
-                    dan puluhan utilitas lain. Cukup masuk dengan akun SSO Anda.
-                </p>
+                <h1>Perkakas kerja harian, dalam satu tempat.</h1>
+                <p class="hero-lead">Gabung PDF, ubah format dokumen, olah spreadsheet, dan puluhan utilitas lain.</p>
                 <div class="hero-actions">
                     {{ login_action('btn-lg') }}
                     {% if dev_login %}
@@ -68,7 +68,7 @@
                 {% elif dev_login %}
                 <p class="hero-hint">Mode pengembangan aktif: tombol kedua hanya muncul di localhost.</p>
                 {% else %}
-                <p class="hero-hint">Gunakan akun {% for d in allowed_domains %}<strong>@{{ d }}</strong>{{ ", " if not loop.last }}{% endfor %}.</p>
+                <p class="hero-hint">Khusus pegawai: masuk dengan akun {% for d in allowed_domains %}<strong>@{{ d }}</strong>{{ ", " if not loop.last }}{% endfor %}.</p>
                 {% endif %}
             </div>
 
@@ -99,7 +99,7 @@
             </div>
         </section>
 
-        <section class="landing-section" aria-labelledby="janji-title">
+        <section class="landing-band" aria-labelledby="janji-title">
             <h2 id="janji-title">Yang perlu Anda tahu sebelum masuk</h2>
             <p class="section-lead">Tiga hal tentang cara aplikasi ini memperlakukan berkas dan data Anda.</p>
             <div class="promise-grid">
@@ -134,5 +134,6 @@
             <a href="https://github.com/listyantidewi1/your-everyday-tools" rel="noopener">Your Everyday Tools</a>.</span>
     </footer>
 </div>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 </html>
