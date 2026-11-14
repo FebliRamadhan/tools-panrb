@@ -6,6 +6,7 @@ All notable changes to **Your Everyday Tools** are documented here. The format i
 
 ### Ditambahkan
 - **Verifikasi Esign**, Tool Publik pertama, di `/verifikasi-esign`: memeriksa Tanda Tangan Elektronik (TTE) di dalam PDF dan dapat dipakai Pengunjung tanpa masuk. Hasil per TTE: Sah (PSrE), Sah (Penerbit Global), Utuh penerbit tidak dikenal, atau Tidak sah. Sertifikat tepercaya dibaca dari map `trust/`. Lihat ADR 0002.
+- **Sertifikat tepercaya PSrE** di `trust/psre/`: Root CA Indonesia DS G1 dan 15 sertifikat PSrE dari repositori resmi PSrE Induk (rootca.id), dengan SHA-256 yang sudah dicocokkan.
 - **Halaman Pemakaian** untuk Pengelola di `/pengelola/pemakaian`: ringkasan dan daftar Catatan Pemakaian, diagram per hari, Tool dan Pengguna teratas, serta unduhan CSV. Pengelola ditentukan lewat `ADMIN_EMAILS`.
 - Catatan Pemakaian kini mencatat Pengunjung (tanpa email dan tanpa alamat IP) dan jumlah TTE per Hasil Verifikasi.
 - **Pilihan tema terang/gelap** di Landing Page dan bilah atas aplikasi. Pilihan disimpan per browser dan dipasang sebelum halaman tampil.
