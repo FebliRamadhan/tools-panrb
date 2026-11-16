@@ -2,6 +2,7 @@ import io
 import re
 import qrcode
 from flask import Blueprint, render_template, request, send_file, jsonify
+from utils.availability import unavailable
 
 try:
     from pyzbar.pyzbar import decode as pyzbar_decode
@@ -87,7 +88,7 @@ def generate():
 @bp.route("/read", methods=["POST"])
 def read():
     if not HAS_PYZBAR:
-        return jsonify(error="QR reading requires the 'pyzbar' package. Install with: pip install pyzbar"), 400
+        return unavailable("paket pyzbar belum terpasang")
 
     files = request.files.getlist("files")
     if not files or not files[0].filename:
@@ -153,7 +154,7 @@ def barcode_page():
 @bp.route("/barcode", methods=["POST"])
 def barcode_generate():
     if not HAS_BARCODE:
-        return jsonify(error="Barcode generation requires 'python-barcode'. Install with: pip install python-barcode"), 400
+        return unavailable("paket python-barcode belum terpasang")
 
     text = request.form.get("text", "").strip()
     if not text:

@@ -50,7 +50,7 @@ def read_workbook(file_data: bytes, filename: str) -> dict[str, list[list]]:
 
     if ext == "xls":
         if not HAS_XLRD:
-            raise RuntimeError("Legacy .xls support requires the 'xlrd' package. Install: pip install xlrd")
+            raise RuntimeError("Berkas .xls lama belum didukung di server ini. Simpan sebagai .xlsx, lalu unggah lagi.")
         book = xlrd.open_workbook(file_contents=file_data)
         sheets = {}
         for name in book.sheet_names():
