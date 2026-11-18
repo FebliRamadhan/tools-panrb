@@ -377,6 +377,36 @@ def init_auth(app):
         flash("Silakan masuk terlebih dahulu untuk membuka halaman tersebut.", "info")
         return redirect(url_for("landing", next=request.full_path.rstrip("?")))
 
+    # Header keamanan. CSP sengaja longgar untuk skrip dan gaya di dalam HTML
+    # (banyak Tool memakai onclick dan <script> langsung), tetapi semua sumber
+    # harus dari aplikasi ini sendiri dan halaman tidak boleh dibingkai.
+    csp = "; ".join([
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "media-src 'self' blob:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ])
+    secure_site = cfg["app_url"].startswith("https://")
+
+    @app.after_request
+    def security_headers(response):
+        h = response.headers
+        h.setdefault("Content-Security-Policy", csp)
+        h.setdefault("X-Frame-Options", "DENY")
+        h.setdefault("X-Content-Type-Options", "nosniff")
+        h.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if secure_site:
+            # Hanya host ini; subdomain lain menpan.go.id tidak ikut terkunci ke HTTPS.
+            h.setdefault("Strict-Transport-Security", "max-age=31536000")
+        return response
+
     @app.after_request
     def log_tool_usage(response):
         if response.status_code == 200 and request.path in TOOLS_BY_PATH:
@@ -498,7 +528,8 @@ def init_auth(app):
         if user and not was_dev and cfg["sso_configured"] and cfg["logout_url"] and sso_cookie:
             # Akhiri juga sesi SSO, lalu hapus cookie-nya dari browser.
             sso_end_session(cfg, sso_cookie)
-            host = (request.host or "").rsplit(":", 1)[0]
+            # Nama host dari APP_URL, bukan dari permintaan: tidak bergantung pada header proxy.
+            host = urllib.parse.urlsplit(cfg["app_url"]).hostname or ""
             domain = cfg["sso_cookie_domain"]
             if domain and ("." + host).endswith(domain):
                 resp.delete_cookie(cfg["sso_cookie"], path="/", domain=domain)

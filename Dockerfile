@@ -13,9 +13,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r requirements.txt gunicorn
+# Versi dikunci di requirements.lock (diambil dari produksi), jadi setiap build
+# memasang versi yang sama persis dengan yang sudah diuji.
+COPY requirements.txt requirements.lock ./
+RUN pip install --no-cache-dir -c requirements.lock pip \
+    && pip install --no-cache-dir -r requirements.txt -c requirements.lock gunicorn
 
 
 # ── Tahap 2: image yang dijalankan ──────────────────

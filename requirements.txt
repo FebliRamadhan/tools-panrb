@@ -1,3 +1,4 @@
+# Daftar pustaka langsung. Versi persisnya dikunci di requirements.lock.
 # Core
 Flask
 Pillow

@@ -47,3 +47,18 @@ def test_daftar_kosong_mempercayai_semua():
 def test_alamat_tidak_sah_ditolak():
     with pytest.raises(RuntimeError):
         auth.parse_networks("192.168.66.77, bukan-ip")
+
+
+# ── Header keamanan ─────────────────────────────
+
+def test_header_keamanan_di_setiap_halaman():
+    from app import app as real_app
+    client = real_app.test_client()
+    for path in ("/", "/verifikasi-esign", "/healthz", "/static/css/style.css"):
+        h = client.get(path).headers
+        assert h["X-Frame-Options"] == "DENY", path
+        assert h["X-Content-Type-Options"] == "nosniff", path
+        assert "frame-ancestors 'none'" in h["Content-Security-Policy"], path
+        assert "unsafe-eval" not in h["Content-Security-Policy"], path
+        assert h["Strict-Transport-Security"] == "max-age=31536000", path   # APP_URL uji memakai https
+        assert "includeSubDomains" not in h["Strict-Transport-Security"]
