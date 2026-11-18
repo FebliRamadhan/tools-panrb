@@ -132,12 +132,52 @@ docker compose exec app sh -c 'tail -f /data/logs/usage-*.log' # memantau langsu
 
 ## Produksi
 
+Produksi berjalan di `https://tools.menpan.go.id`: proxy openresty di 192.168.66.77 meneruskan ke server 192.168.66.142, port 5002, tempat aplikasi berjalan dengan Docker Compose di `/root/apps/toolpanrb`. Produksi mengikuti branch `main`.
+
+### Deploy
+
 ```bash
-pip install gunicorn
-gunicorn -w 4 -b 0.0.0.0:5002 --timeout 120 app:app
+git checkout main && git pull
+sh deploy.sh
 ```
 
-Jalankan di belakang HTTPS, isi `APP_URL` dengan alamat `https://`, dan nyalakan `TRUST_PROXY=true` bila memakai reverse proxy. Pastikan `DEV_LOGIN` tidak diisi.
+`deploy.sh` mengirim `main` ke repositori di server lewat SSH (server tidak mengambil kode dari GitHub), lalu menjalankan `scripts/server-deploy.sh` di server:
+
+1. Membangun image dengan versi pustaka dari `requirements.lock`.
+2. Menjalankan seluruh pengujian **di dalam image baru itu** (`scripts/test-image.sh`). Kalau gagal, kontainer lama tetap berjalan.
+3. Mengganti kontainer dan menunggu sampai sehat.
+4. Membersihkan cache build yang lebih dari 7 hari.
+
+Persiapan sekali di server: repositori di server harus berada di branch `main` dan menerima push ke branch yang sedang aktif (`git config receive.denyCurrentBranch updateInstead`).
+
+### Konfigurasi produksi
+
+Isi `.env` di server (mode 600, tidak ada di git) minimal: `SECRET_KEY`, `APP_URL=https://tools.menpan.go.id`, kredensial SSO, `ADMIN_EMAILS`, `TRUST_PROXY=true`, dan `TRUSTED_PROXY_IPS=192.168.66.77`. Pastikan `DEV_LOGIN` tidak diisi.
+
+Proxy kementerian meneruskan koneksi dengan alamat asal pengguna yang asli, jadi aplikasi sudah melihat IP pengguna tanpa header `X-Forwarded-For`. Dengan `TRUSTED_PROXY_IPS`, header itu tidak bisa dipakai untuk memalsukan IP oleh siapa pun yang mengakses port 5002 langsung.
+
+### Memperbarui pustaka
+
+Versi semua pustaka dikunci di `requirements.lock`. Untuk memperbarui: ubah versinya di berkas itu, jalankan `sh scripts/test-image.sh` setelah `docker compose build`, lalu deploy.
+
+### Pemantauan
+
+- Daftarkan `https://tools.menpan.go.id/healthz` ke sistem pemantauan kementerian. Sehat berarti jawaban 200 dengan isi `{"status": "ok"}`.
+- Di dalam kontainer, `scripts/healthcheck.py` memeriksa setiap 30 detik. Setelah 3 kegagalan, kontainer berstatus tidak sehat. Kalau gagal terus selama 15 menit, gunicorn dihentikan dan Docker menyalakan ulang kontainer. Ambang 15 menit sengaja di atas batas 10 menit satu konversi video, supaya pekerjaan Pengguna tidak ikut terbunuh.
+- Log kontainer dibatasi 3 x 10 MB.
+
+### Cadangan
+
+| Yang dicadangkan | Lokasi di server | Catatan |
+| --- | --- | --- |
+| `.env` | `/root/apps/toolpanrb/.env` | Berisi rahasia sesi dan kredensial SSO. Simpan di pengelola rahasia, bukan di penyimpanan cadangan biasa. Perbarui salinannya setiap kali isinya berubah. |
+| Catatan Pemakaian | volume Docker `toolpanrb_usage-logs` (di kontainer: `/data/logs/`) | Satu berkas per bulan. Cadangan juga harus menghapus berkas yang lebih tua dari 12 bulan, sesuai masa simpan satu tahun. |
+
+Kode tidak perlu dicadangkan karena ada di GitHub, dan sertifikat tepercaya ada di repositori (`trust/`).
+
+### Firewall
+
+Port 5002 di server masih terbuka untuk seluruh jaringan. Karena proxy meneruskan alamat asal pengguna yang asli, aturan firewall **tidak bisa** membatasi port 5002 hanya untuk alamat proxy: semua pengguna sungguhan akan ikut terblokir. Pilihan untuk tim infrastruktur: ubah proxy agar terhubung dengan alamatnya sendiri, lalu batasi port 5002 hanya untuk 192.168.66.77 (aturan di rantai `DOCKER-USER`, karena Docker melewati ufw); atau batasi port 5002 ke rentang jaringan internal yang memang memakai aplikasi ini.
 
 ---
 

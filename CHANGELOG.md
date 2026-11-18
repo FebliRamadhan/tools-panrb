@@ -5,6 +5,7 @@ All notable changes to **Your Everyday Tools** are documented here. The format i
 ## [Tools PANRB 1.1.0] — 2026-11-13
 
 ### Ditambahkan
+- **`deploy.sh`**: deploy dari laptop ke server; server membangun image, menjalankan pengujian di dalam image itu, dan hanya mengganti kontainer kalau pengujian lulus.
 - **Verifikasi Esign**, Tool Publik pertama, di `/verifikasi-esign`: memeriksa Tanda Tangan Elektronik (TTE) di dalam PDF dan dapat dipakai Pengunjung tanpa masuk. Hasil per TTE: Sah (PSrE), Sah (Penerbit Global), Utuh penerbit tidak dikenal, atau Tidak sah. Sertifikat tepercaya dibaca dari map `trust/`. Lihat ADR 0002.
 - **Sertifikat tepercaya PSrE** di `trust/psre/`: Root CA Indonesia DS G1 dan 15 sertifikat PSrE dari repositori resmi PSrE Induk (rootca.id), dengan SHA-256 yang sudah dicocokkan.
 - **Halaman Pemakaian** untuk Pengelola di `/pengelola/pemakaian`: ringkasan dan daftar Catatan Pemakaian, diagram per hari, Tool dan Pengguna teratas, serta unduhan CSV. Pengelola ditentukan lewat `ADMIN_EMAILS`.
