@@ -53,7 +53,7 @@ Halaman bagi Pengelola yang meringkas Catatan Pemakaian dalam suatu rentang wakt
 _Avoid_: Dashboard, halaman admin, statistik, laporan
 
 **Catatan Pemakaian**:
-Rekaman bahwa seorang Pengguna atau Pengunjung memakai sebuah Tool pada suatu waktu; tidak pernah memuat nama maupun isi berkas. Pengunjung dicatat tanpa identitas (tanpa email, tanpa alamat IP). "Memakai" berarti satu proses yang berhasil pada Tool yang memproses di server, atau satu pembukaan halaman pada Tool yang berjalan di browser; keduanya dibedakan jenisnya.
+Rekaman bahwa seorang Pengguna atau Pengunjung memakai sebuah Tool pada suatu waktu; tidak pernah memuat nama maupun isi berkas. Pengunjung dicatat tanpa identitas (tanpa email, tanpa alamat IP). Disimpan paling lama satu tahun, termasuk salinan cadangannya. "Memakai" berarti satu proses yang berhasil pada Tool yang memproses di server, atau satu pembukaan halaman pada Tool yang berjalan di browser; keduanya dibedakan jenisnya.
 _Avoid_: Audit log, riwayat, statistik
 
 **Landing Page**:
