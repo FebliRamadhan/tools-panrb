@@ -11,7 +11,7 @@ import pytest
 
 pytest.importorskip("pyhanko")
 
-import fitz
+import pymupdf as fitz
 from asn1crypto import keys as akeys
 from asn1crypto import x509 as ax509
 from cryptography import x509

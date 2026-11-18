@@ -86,7 +86,10 @@ COPY --chown=app:app . .
 USER app
 EXPOSE 5002
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5002/healthz', timeout=4).status == 200 else 1)"
+# Tidak sehat setelah 3 kegagalan. Kalau gagal terus 15 menit, skrip ini
+# menghentikan gunicorn supaya restart policy menyalakan ulang kontainer
+# (penjelasan ambangnya ada di scripts/healthcheck.py).
+HEALTHCHECK --interval=30s --timeout=8s --start-period=40s --retries=3 \
+    CMD python /app/scripts/healthcheck.py
 
 CMD ["gunicorn", "app:app"]

@@ -14,6 +14,12 @@ services:
       - model-cache:/data/u2net
     init: true
     restart: unless-stopped
+    # Log kontainer dibatasi 3 x 10 MB, supaya tidak tumbuh terus di disk server.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   usage-logs:
