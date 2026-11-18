@@ -2,6 +2,10 @@
 
 Setiap Tool ditulis sebagai (id, nama, nama_inggris, deskripsi, ikon).
 Nama Inggris dipertahankan supaya pencarian di Beranda mengenali dua bahasa.
+
+Unsur keenam (opsional) adalah dict pengecualian:
+  path    alamat halaman, kalau bukan /<kategori>/<id>
+  public  True untuk Tool Publik, yang dapat dipakai Pengunjung tanpa masuk
 """
 
 _RAW = [
@@ -28,6 +32,8 @@ _RAW = [
         ("protect", "Kunci PDF", "Protect PDF", "Lindungi PDF dengan kata sandi", "bi-lock-fill"),
         ("unlock", "Buka Kunci PDF", "Unlock PDF", "Hapus kata sandi PDF", "bi-unlock-fill"),
         ("sign", "Tanda Tangan PDF", "Sign PDF", "Tempel gambar tanda tangan ke halaman PDF", "bi-pen-fill"),
+        ("verifikasi-esign", "Verifikasi Esign", "Verify E-signature", "Periksa Tanda Tangan Elektronik (TTE) di dalam PDF", "bi-patch-check-fill",
+         {"path": "/verifikasi-esign", "public": True}),
     ]),
     ("spreadsheet", "Spreadsheet", "bi-file-earmark-spreadsheet-fill", [
         ("excel-to-csv", "Excel ke CSV/JSON", "Excel to CSV/JSON", "Ekspor lembar kerja menjadi CSV atau JSON", "bi-table"),
@@ -117,16 +123,21 @@ _RAW = [
     ]),
 ]
 
+def _tool(cat_id, tid, name, en, desc, icon, extra=None):
+    extra = extra or {}
+    return {
+        "id": tid, "name": name, "en": en, "desc": desc, "icon": icon,
+        "path": extra.get("path", f"/{cat_id}/{tid}"),
+        "public": bool(extra.get("public")),
+    }
+
+
 TOOL_CATEGORIES = [
     {
         "id": cat_id,
         "name": cat_name,
         "icon": cat_icon,
-        "tools": [
-            {"id": tid, "name": name, "en": en, "desc": desc, "icon": icon,
-             "path": f"/{cat_id}/{tid}"}
-            for tid, name, en, desc, icon in tools
-        ],
+        "tools": [_tool(cat_id, *tool) for tool in tools],
     }
     for cat_id, cat_name, cat_icon, tools in _RAW
 ]
@@ -139,3 +150,6 @@ TOOLS_BY_PATH = {
 }
 
 TOOL_COUNT = len(TOOLS_BY_PATH)
+
+# Alamat Tool Publik, yang boleh dibuka Pengunjung.
+PUBLIC_TOOL_PATHS = {path for path, (_, tool) in TOOLS_BY_PATH.items() if tool["public"]}

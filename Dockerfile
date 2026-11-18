@@ -13,9 +13,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r requirements.txt gunicorn
+# Versi dikunci di requirements.lock (diambil dari produksi), jadi setiap build
+# memasang versi yang sama persis dengan yang sudah diuji.
+COPY requirements.txt requirements.lock ./
+RUN pip install --no-cache-dir -c requirements.lock pip \
+    && pip install --no-cache-dir -r requirements.txt -c requirements.lock gunicorn
 
 
 # ── Tahap 2: image yang dijalankan ──────────────────
@@ -84,7 +86,10 @@ COPY --chown=app:app . .
 USER app
 EXPOSE 5002
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5002/healthz', timeout=4).status == 200 else 1)"
+# Tidak sehat setelah 3 kegagalan. Kalau gagal terus 15 menit, skrip ini
+# menghentikan gunicorn supaya restart policy menyalakan ulang kontainer
+# (penjelasan ambangnya ada di scripts/healthcheck.py).
+HEALTHCHECK --interval=30s --timeout=8s --start-period=40s --retries=3 \
+    CMD python /app/scripts/healthcheck.py
 
 CMD ["gunicorn", "app:app"]

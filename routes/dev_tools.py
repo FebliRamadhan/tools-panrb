@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from flask import Blueprint, render_template, request, jsonify
+from utils.availability import unavailable
 
 try:
     import sqlparse
@@ -73,7 +74,7 @@ def sql_format():
         return render_template("tools/sql_formatter.html")
 
     if not HAS_SQLPARSE:
-        return jsonify({"error": "sqlparse is not installed on the server."}), 500
+        return unavailable("paket sqlparse belum terpasang")
 
     sql = request.form.get("sql", "").strip()
     if not sql:
@@ -119,7 +120,7 @@ def cron_parser():
         return render_template("tools/cron_parser.html")
 
     if not HAS_CRONITER:
-        return jsonify({"error": "croniter is not installed on the server."}), 500
+        return unavailable("paket croniter belum terpasang")
 
     expr = request.form.get("expr", "").strip()
     count_raw = request.form.get("count", "10")
@@ -185,7 +186,7 @@ def jsonpath_tester():
         return render_template("tools/jsonpath_tester.html")
 
     if not HAS_JSONPATH:
-        return jsonify({"error": "jsonpath-ng is not installed on the server."}), 500
+        return unavailable("paket jsonpath-ng belum terpasang")
 
     raw = request.form.get("data", "").strip()
     path = request.form.get("path", "").strip()

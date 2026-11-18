@@ -1,6 +1,7 @@
 import io
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF; nama modul "fitz" sudah usang
 from flask import Blueprint, render_template, request, send_file, jsonify
+from utils.availability import note_unavailable, unavailable
 from PIL import Image
 import img2pdf
 from docx import Document as DocxDocument
@@ -175,42 +176,15 @@ def ocr_pdf_page():
 
 @bp.route("/cad-to-pdf")
 def cad_to_pdf_page():
-    if ODA_CONVERTER:
-        notes = (
-            '<p><i class="bi bi-check-circle-fill" style="color:#2ec4b6"></i> '
-            '<strong>DWG support is enabled.</strong> ODA File Converter was detected at '
-            f'<code>{ODA_CONVERTER}</code>.</p>'
-            '<p>DXF files are rendered directly. DWG files are auto-converted to DXF first.</p>'
-        )
-    else:
-        notes = (
-            '<p><strong>DXF works out of the box.</strong> DWG files need the free '
-            '<a href="https://www.opendesign.com/guestfiles/oda_file_converter" target="_blank" rel="noopener">'
-            'ODA File Converter</a> installed and available on your system <code>PATH</code>.</p>'
-            '<details>'
-            '<summary>How to install ODA File Converter</summary>'
-            '<ol>'
-            '<li>Download the installer for your OS from '
-            '<a href="https://www.opendesign.com/guestfiles/oda_file_converter" target="_blank" rel="noopener">opendesign.com</a> '
-            '(free, guest download — no account required).</li>'
-            '<li>Run the installer. Defaults are fine.</li>'
-            '<li><strong>Add it to your PATH so this app can find it:</strong>'
-            '<ul>'
-            '<li><strong>Windows:</strong> add <code>C:\\Program Files\\ODA\\ODAFileConverter_title_version</code> '
-            '(the folder containing <code>ODAFileConverter.exe</code>) to your <em>System Environment Variables</em> &rarr; <code>Path</code>.</li>'
-            '<li><strong>macOS:</strong> <code>ln -s /Applications/ODAFileConverter.app/Contents/MacOS/ODAFileConverter /usr/local/bin/ODAFileConverter</code></li>'
-            '<li><strong>Linux:</strong> the <code>.deb</code>/<code>.rpm</code> package installs <code>ODAFileConverter</code> on PATH automatically. Otherwise symlink the binary into <code>/usr/local/bin</code>.</li>'
-            '</ul></li>'
-            '<li>Open a new terminal and verify: <code>ODAFileConverter</code> (should launch the tool GUI, or exit silently).</li>'
-            '<li><strong>Restart this Flask server</strong> so it picks up the updated PATH.</li>'
-            '</ol>'
-            '<p style="margin-top:.4rem">Alternative: open your DWG in free tools like <a href="https://www.autodesk.com/viewers" target="_blank" rel="noopener">Autodesk Viewer</a>, LibreCAD, or QCAD and export it as DXF, then upload the DXF here.</p>'
-            '</details>'
-        )
+    # Pengguna cukup tahu format apa yang bisa dipakai, bukan program apa di baliknya.
+    notes = None if ODA_CONVERTER else (
+        "<p>Saat ini hanya berkas <strong>DXF</strong> yang dapat diubah. "
+        "Berkas DWG belum didukung di server ini; simpan gambar sebagai DXF terlebih dahulu.</p>"
+    )
 
     return render_template("upload_tool.html",
         title="CAD to PDF/Image",
-        description="Convert DXF drawings to PDF or PNG. DWG is supported when ODA File Converter is installed.",
+        description="Convert DXF and DWG drawings to PDF or PNG.",
         notes=notes,
         endpoint="/convert/cad-to-pdf",
         accept=".dxf,.dwg",
@@ -397,7 +371,7 @@ def to_pdf():
 @bp.route("/pdf-to-word", methods=["POST"])
 def pdf_to_word():
     if not HAS_PDF2DOCX:
-        return jsonify(error="pdf2docx package not installed. Run: pip install pdf2docx"), 400
+        return unavailable("paket pdf2docx belum terpasang")
 
     files = request.files.getlist("files")
     if not files or not files[0].filename:
@@ -880,7 +854,7 @@ def html_to_pdf():
 @bp.route("/ocr-pdf", methods=["POST"])
 def ocr_pdf():
     if not HAS_TESSERACT:
-        return jsonify(error="OCR requires 'pytesseract' and the Tesseract binary. Install: pip install pytesseract, plus Tesseract from https://github.com/tesseract-ocr/tesseract"), 400
+        return unavailable("pytesseract belum terpasang")
 
     files = request.files.getlist("files")
     if not files or not files[0].filename:
@@ -925,18 +899,19 @@ def ocr_pdf():
         return send_file(buf, mimetype="application/pdf",
                          as_attachment=True, download_name=name)
     except pytesseract.TesseractNotFoundError:
-        return jsonify(error="Tesseract binary not found. Install from https://github.com/tesseract-ocr/tesseract and ensure it is on PATH."), 400
+        return unavailable("program tesseract tidak ditemukan")
     except Exception as e:
         msg = str(e)
         if "language" in msg.lower() or "traineddata" in msg.lower():
-            return jsonify(error=f"Language pack '{lang}' not installed. Download its .traineddata file into your Tesseract tessdata directory."), 400
+            note_unavailable(f"data bahasa OCR '{lang}' belum terpasang")
+            return jsonify(error="Bahasa OCR ini belum tersedia di server. Pilih bahasa lain, atau hubungi pengelola aplikasi."), 400
         return jsonify(error=f"OCR failed: {msg}"), 400
 
 
 @bp.route("/cad-to-pdf", methods=["POST"])
 def cad_to_pdf():
     if not HAS_EZDXF:
-        return jsonify(error="CAD conversion requires 'ezdxf' and 'matplotlib'. Install: pip install ezdxf matplotlib"), 400
+        return unavailable("ezdxf atau matplotlib belum terpasang")
 
     files = request.files.getlist("files")
     if not files or not files[0].filename:
@@ -953,7 +928,8 @@ def cad_to_pdf():
     with tempfile.TemporaryDirectory() as tmpdir:
         if ext == "dwg":
             if not ODA_CONVERTER:
-                return jsonify(error="DWG support requires ODA File Converter. Download it free from https://www.opendesign.com/guestfiles/oda_file_converter and ensure it is on your PATH. Or convert your DWG to DXF first."), 400
+                note_unavailable("ODA File Converter tidak ditemukan, DWG ditolak")
+                return jsonify(error="Berkas DWG belum didukung di server ini. Simpan gambar sebagai DXF, lalu unggah lagi."), 400
 
             in_dir = os.path.join(tmpdir, "in")
             out_dir = os.path.join(tmpdir, "out")

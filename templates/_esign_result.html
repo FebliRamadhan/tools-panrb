@@ -1,0 +1,71 @@
+{% set tone = {'sah-psre': 'ok', 'sah-global': 'ok', 'utuh': 'warn', 'tidak-sah': 'bad'} %}
+{% set icon = {'ok': 'bi-patch-check-fill', 'warn': 'bi-exclamation-triangle-fill', 'bad': 'bi-x-octagon-fill', 'none': 'bi-file-earmark-x-fill'} %}
+{% set doc_tone = tone[result.ringkasan] if result.ringkasan else 'none' %}
+
+<section class="esign-summary is-{{ doc_tone }}" aria-labelledby="esign-summary-title">
+    <i class="bi {{ icon[doc_tone] }}" aria-hidden="true"></i>
+    <div>
+        <h2 id="esign-summary-title" tabindex="-1">{{ judul }}</h2>
+        {% if lanjutan %}<p>{{ lanjutan }}</p>{% endif %}
+        {% if not result.tte %}
+        <p>PDF ini tidak memuat Tanda Tangan Elektronik (TTE). Gambar tanda tangan, paraf, atau QR yang terlihat di halaman bukan TTE dan tidak dapat diverifikasi di sini.</p>
+        {% endif %}
+    </div>
+</section>
+
+{% if result.daftar_kosong and result.tte %}
+<p class="esign-note"><i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+    Daftar sertifikat tepercaya di server ini belum dipasang, jadi semua penerbit tampil sebagai tidak dikenal. Hubungi pengelola aplikasi.</p>
+{% endif %}
+
+{% if result.tte %}
+<ol class="esign-list">
+    {% for t in result.tte %}
+    {% set k = tone[t.hasil] %}
+    <li class="esign-sig is-{{ k }}">
+        <p class="esign-verdict"><i class="bi {{ icon[k] }}" aria-hidden="true"></i> {{ t.label }}</p>
+        <h3>{{ t.nama or 'Penanda tangan tanpa nama' }}</h3>
+        <p class="esign-reason">{{ t.alasan }}</p>
+        <dl class="esign-facts">
+            {% if t.instansi %}<div><dt>Instansi</dt><dd>{{ t.instansi }}</dd></div>{% endif %}
+            {% if t.waktu %}
+            <div><dt>Waktu tanda tangan</dt>
+                <dd>{{ t.waktu }}
+                    <span class="esign-sub">
+                        {%- if t.waktu_sumber == 'cap-waktu' -%}Dijamin cap waktu tepercaya.
+                        {%- elif t.waktu_sumber == 'cap-waktu-tak-dikenal' -%}Menurut cap waktu dari penerbit yang tidak dikenal.
+                        {%- else -%}Menurut jam komputer penanda tangan, tanpa cap waktu.
+                        {%- endif -%}
+                    </span>
+                </dd>
+            </div>
+            {% endif %}
+            {% if t.penerbit or t.penerbit_instansi %}
+            <div><dt>Diterbitkan oleh</dt>
+                <dd>{{ t.penerbit or t.penerbit_instansi }}
+                    {% if t.penerbit and t.penerbit_instansi and t.penerbit_instansi != t.penerbit %}<span class="esign-sub">{{ t.penerbit_instansi }}</span>{% endif %}
+                </dd>
+            </div>
+            {% endif %}
+            {% if t.berlaku_sampai %}<div><dt>Masa berlaku sertifikat</dt><dd>{{ t.berlaku_dari }} sampai {{ t.berlaku_sampai }}</dd></div>{% endif %}
+        </dl>
+        {% if t.keterangan %}
+        <ul class="esign-remarks">
+            {% for k2 in t.keterangan %}<li>{{ k2 }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if t.teknis %}
+        <details class="esign-tech">
+            <summary>Detail teknis</summary>
+            <dl class="esign-facts">
+                <div><dt>Kolom tanda tangan</dt><dd>{{ t.bidang }}</dd></div>
+                {% for nama, nilai in t.teknis %}<div><dt>{{ nama }}</dt><dd>{{ nilai }}</dd></div>{% endfor %}
+            </dl>
+        </details>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ol>
+{% endif %}
+
+<p class="esign-disclaimer">Ini pemeriksaan teknis atas berkas yang Anda unggah. Verifikasi resmi dilakukan lewat layanan PSrE penerbit sertifikat atau Komdigi. Berkas diproses lalu langsung dibuang.</p>

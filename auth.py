@@ -5,6 +5,7 @@ Lihat docs/adr/0001-sesi-tanpa-database.md.
 """
 
 import base64
+import ipaddress
 import hashlib
 import json
 import logging
@@ -17,10 +18,10 @@ import urllib.request
 from datetime import timedelta
 
 from flask import (
-    flash, jsonify, redirect, render_template, request, session, url_for,
+    flash, g, jsonify, redirect, render_template, request, session, url_for,
 )
 
-from catalog import TOOL_CATEGORIES, TOOL_COUNT, TOOLS_BY_PATH
+from catalog import PUBLIC_TOOL_PATHS, TOOL_CATEGORIES, TOOL_COUNT, TOOLS_BY_PATH
 
 log = logging.getLogger("tools_panrb.auth")
 usage_log = logging.getLogger("tools_panrb.usage")
@@ -64,13 +65,89 @@ def load_config():
             if d.strip()
         ],
         "session_hours": float(_env("SESSION_HOURS", "8")),
+        # Cookie sesi milik SSO. Bila aplikasi berada di domain yang sama dengan SSO
+        # (mis. tools.menpan.go.id dan auth.menpan.go.id), browser ikut mengirimnya ke sini.
+        "sso_cookie": _env("SSO_SESSION_COOKIE", "sada_sid"),
+        # Pengelola: Pengguna yang boleh melihat halaman Pemakaian.
+        "admin_emails": {
+            e.strip().lower() for e in _env("ADMIN_EMAILS").split(",") if e.strip()
+        },
     }
     cfg["sso_configured"] = bool(cfg["client_id"] and cfg["client_secret"])
+    # Domain cookie SSO: induk dari host SSO (auth.menpan.go.id -> .menpan.go.id).
+    sso_host = urllib.parse.urlsplit(cfg["logout_url"]).hostname or ""
+    cfg["sso_cookie_domain"] = _env("SSO_COOKIE_DOMAIN") or (
+        "." + sso_host.split(".", 1)[1] if sso_host.count(".") >= 2 else ""
+    )
     app_host = urllib.parse.urlsplit(app_url).hostname or ""
     # Mode pengembangan harus dinyalakan sengaja DAN aplikasi memang dipasang di localhost.
     cfg["dev_login"] = _flag("DEV_LOGIN") and app_host in LOCAL_HOSTS
     cfg["dev_login_requested"] = _flag("DEV_LOGIN")
     return cfg
+
+
+def sso_end_session(cfg, cookie_value):
+    """Akhiri sesi SSO dari sisi server.
+
+    Alamat logout SSO hanya membalas JSON dan tidak mengarahkan kembali ke
+    aplikasi, jadi browser tidak dikirim ke sana. Server yang memanggilnya,
+    dengan cookie sesi SSO milik Pengguna. Gagal di sini tidak menggagalkan keluar.
+    """
+    req = urllib.request.Request(
+        cfg["logout_url"],
+        headers={"Accept": "application/json",
+                 "Cookie": "%s=%s" % (cfg["sso_cookie"], cookie_value)},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status == 200
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        log.warning("Sesi SSO tidak bisa diakhiri: %s", exc)
+        return False
+
+
+def parse_networks(value):
+    """'192.168.66.77, 10.0.0.0/8' -> daftar jaringan. Isian yang salah ditolak keras."""
+    nets = []
+    for part in (value or "").split(","):
+        part = part.strip()
+        if part:
+            try:
+                nets.append(ipaddress.ip_network(part, strict=False))
+            except ValueError:
+                raise RuntimeError("TRUSTED_PROXY_IPS berisi alamat yang tidak sah: %r" % part)
+    return nets
+
+
+class TrustedProxyFix:
+    """ProxyFix yang hanya berlaku untuk permintaan dari reverse proxy yang dikenal.
+
+    Permintaan yang datang langsung (melewati proxy) tetap dilayani, tetapi header
+    X-Forwarded-* miliknya diabaikan, jadi alamat IP dan skemanya tidak bisa dipalsukan.
+    Daftar kosong berarti semua sumber dipercaya (perilaku lama).
+    """
+
+    def __init__(self, wsgi_app, networks):
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        self.direct = wsgi_app
+        self.proxied = ProxyFix(wsgi_app, x_for=1, x_proto=1, x_host=1)
+        self.networks = list(networks)
+
+    def trusted(self, addr):
+        if not self.networks:
+            return True
+        try:
+            ip = ipaddress.ip_address((addr or "").split("%", 1)[0])
+        except ValueError:
+            return False
+        if ip.version == 6 and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        return any(ip in net for net in self.networks)
+
+    def __call__(self, environ, start_response):
+        if self.trusted(environ.get("REMOTE_ADDR")):
+            return self.proxied(environ, start_response)
+        return self.direct(environ, start_response)
 
 
 # ── PKCE ─────────────────────────────────────────
@@ -155,6 +232,14 @@ def current_user():
     return user
 
 
+def is_admin(user):
+    """Pengelola adalah Pengguna yang emailnya terdaftar di ADMIN_EMAILS."""
+    if not user:
+        return False
+    from flask import current_app
+    return (user.get("email") or "").lower() in current_app.config.get("ADMIN_EMAILS", ())
+
+
 def safe_next(target):
     """Hanya izinkan alamat di dalam aplikasi ini sebagai tujuan setelah masuk."""
     if target and target.startswith("/") and not target.startswith("//") and "\\" not in target:
@@ -169,12 +254,16 @@ def start_session(cfg, user):
     session.permanent = True
 
 
-def record_usage(event, user, tool=None):
-    """Catatan Pemakaian: siapa, peristiwa apa, Tool apa. Tanpa nama atau isi berkas."""
-    usage_log.info(
-        "event=%s user=%s tool=%s",
-        event, (user or {}).get("email", "-"), tool or "-",
-    )
+def record_usage(event, user, tool=None, detail=None):
+    """Catatan Pemakaian: siapa, peristiwa apa, Tool apa. Tanpa nama atau isi berkas.
+
+    Pengunjung (tanpa sesi) dicatat sebagai "pengunjung", tanpa email dan tanpa alamat IP.
+    """
+    who = (user or {}).get("email") or ("pengunjung" if user is None else "-")
+    line = "event=%s user=%s tool=%s" % (event, who, tool or "-")
+    if detail:
+        line += " hasil=%s" % detail
+    usage_log.info(line)
 
 
 def _request_is_local():
@@ -215,8 +304,13 @@ def init_auth(app):
     )
 
     if _flag("TRUST_PROXY"):
-        from werkzeug.middleware.proxy_fix import ProxyFix
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+        proxies = parse_networks(_env("TRUSTED_PROXY_IPS"))
+        if not proxies:
+            log.warning(
+                "TRUST_PROXY aktif tanpa TRUSTED_PROXY_IPS: header X-Forwarded-* dipercaya dari "
+                "siapa pun. Isi TRUSTED_PROXY_IPS dengan alamat reverse proxy."
+            )
+        app.wsgi_app = TrustedProxyFix(app.wsgi_app, proxies)
 
     if cfg["dev_login"]:
         log.warning("DEV_LOGIN aktif: siapa pun di localhost bisa masuk tanpa SSO. Jangan dipakai di produksi.")
@@ -233,9 +327,13 @@ def init_auth(app):
         usage_log.addHandler(stream)
         usage_file = _env("USAGE_LOG_FILE")
         if usage_file:
-            file_handler = logging.FileHandler(usage_file, encoding="utf-8")
+            # Satu berkas per bulan, disimpan paling lama satu tahun (usage_stats).
+            from usage_stats import MonthlyUsageHandler
+            file_handler = MonthlyUsageHandler(usage_file)
             file_handler.setFormatter(fmt)
             usage_log.addHandler(file_handler)
+    app.config["USAGE_LOG_FILE"] = _env("USAGE_LOG_FILE")
+    app.config["ADMIN_EMAILS"] = cfg["admin_emails"]
     usage_log.setLevel(logging.INFO)
     usage_log.propagate = False
 
@@ -259,11 +357,17 @@ def init_auth(app):
             "current_user": current_user(),
             "current_tool": tool,
             "current_category": cat,
+            "sso_configured": cfg["sso_configured"],
+            "is_admin": is_admin(current_user()),
+            "public_tools": {
+                tool["id"]: tool for path, (_, tool) in TOOLS_BY_PATH.items()
+                if path in PUBLIC_TOOL_PATHS
+            },
         }
 
     @app.before_request
     def require_login():
-        if request.endpoint in PUBLIC_ENDPOINTS:
+        if request.endpoint in PUBLIC_ENDPOINTS or request.path in PUBLIC_TOOL_PATHS:
             return None
         if current_user():
             return None
@@ -275,14 +379,44 @@ def init_auth(app):
         flash("Silakan masuk terlebih dahulu untuk membuka halaman tersebut.", "info")
         return redirect(url_for("landing", next=request.full_path.rstrip("?")))
 
+    # Header keamanan. CSP sengaja longgar untuk skrip dan gaya di dalam HTML
+    # (banyak Tool memakai onclick dan <script> langsung), tetapi semua sumber
+    # harus dari aplikasi ini sendiri dan halaman tidak boleh dibingkai.
+    csp = "; ".join([
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "media-src 'self' blob:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ])
+    secure_site = cfg["app_url"].startswith("https://")
+
+    @app.after_request
+    def security_headers(response):
+        h = response.headers
+        h.setdefault("Content-Security-Policy", csp)
+        h.setdefault("X-Frame-Options", "DENY")
+        h.setdefault("X-Content-Type-Options", "nosniff")
+        h.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if secure_site:
+            # Hanya host ini; subdomain lain menpan.go.id tidak ikut terkunci ke HTTPS.
+            h.setdefault("Strict-Transport-Security", "max-age=31536000")
+        return response
+
     @app.after_request
     def log_tool_usage(response):
         if response.status_code == 200 and request.path in TOOLS_BY_PATH:
-            user = session.get("user")
-            if user:
+            user = current_user()
+            if user or request.path in PUBLIC_TOOL_PATHS:
                 is_server_tool = request.path in server_tool_paths()
                 if request.method == "POST":
-                    record_usage("proses", user, request.path)
+                    record_usage("proses", user, request.path, g.get("usage_detail"))
                 elif request.method == "GET" and not is_server_tool:
                     record_usage("buka", user, request.path)
         return response
@@ -391,15 +525,16 @@ def init_auth(app):
         if user:
             record_usage("keluar", user)
         flash("Anda sudah keluar.", "info")
-        landing_url = cfg["app_url"] + url_for("landing")
-        if user and not was_dev and cfg["sso_configured"] and cfg["logout_url"]:
-            # Akhiri juga sesi SSO, lalu kembali ke Landing Page.
-            params = {
-                "client_id": cfg["client_id"],
-                "post_logout_redirect_uri": landing_url,
-                "redirect_uri": landing_url,
-            }
-            return redirect(cfg["logout_url"] + "?" + urllib.parse.urlencode(params))
-        return redirect(url_for("landing"))
+        resp = redirect(url_for("landing"))
+        sso_cookie = request.cookies.get(cfg["sso_cookie"])
+        if user and not was_dev and cfg["sso_configured"] and cfg["logout_url"] and sso_cookie:
+            # Akhiri juga sesi SSO, lalu hapus cookie-nya dari browser.
+            sso_end_session(cfg, sso_cookie)
+            # Nama host dari APP_URL, bukan dari permintaan: tidak bergantung pada header proxy.
+            host = urllib.parse.urlsplit(cfg["app_url"]).hostname or ""
+            domain = cfg["sso_cookie_domain"]
+            if domain and ("." + host).endswith(domain):
+                resp.delete_cookie(cfg["sso_cookie"], path="/", domain=domain)
+        return resp
 
     return cfg

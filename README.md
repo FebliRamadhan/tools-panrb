@@ -17,15 +17,17 @@ Lihat [CHANGELOG.md](CHANGELOG.md) untuk riwayat perubahan, [CONTEXT.md](CONTEXT
 
 | Siapa | Apa yang bisa dilihat |
 | --- | --- |
-| **Pengunjung** (belum masuk) | Hanya Landing Page di `/` |
+| **Pengunjung** (belum masuk) | Landing Page di `/` dan Tool Publik: Verifikasi Esign di `/verifikasi-esign` |
 | **Pengguna** (sudah masuk lewat SSO, email `@menpan.go.id`) | Beranda di `/tools` dan semua Tool |
+| **Pengelola** (Pengguna yang emailnya ada di `ADMIN_EMAILS`) | Semua di atas, ditambah halaman Pemakaian di `/pengelola/pemakaian` |
 
 - Masuk memakai SSO dengan OAuth2 Authorization Code + PKCE. Penukaran kode dilakukan di server.
 - Sesi disimpan di cookie bertanda tangan dan berakhir 8 jam setelah masuk. Tidak ada database.
-- Keluar mengakhiri sesi aplikasi dan sesi SSO.
+- Keluar mengakhiri sesi aplikasi dan sesi SSO, lalu kembali ke Landing Page. Alamat logout SSO hanya membalas JSON, jadi server yang memanggilnya dengan cookie sesi SSO Pengguna; ini hanya berlaku kalau aplikasi dipasang di domain yang sama dengan SSO (mis. `tools.menpan.go.id`).
 - Tanpa konfigurasi SSO, aplikasi tertutup: Landing Page tetap tampil, tetapi tidak ada yang bisa masuk.
 - Berkas yang diunggah diproses di memori atau folder sementara, lalu dibuang.
-- **Catatan Pemakaian** ditulis ke log: siapa memakai Tool apa dan kapan, tanpa nama atau isi berkas.
+- **Catatan Pemakaian** ditulis ke log: siapa memakai Tool apa dan kapan, tanpa nama atau isi berkas. Pengunjung dicatat sebagai `pengunjung`, tanpa alamat IP.
+- **Tool Publik** dibatasi untuk Pengunjung: satu berkas maksimal 20 MB, dan 10 verifikasi per menit per alamat IP (ADR 0002).
 
 ---
 
@@ -62,7 +64,7 @@ docker compose up -d --build
 
 Image sudah berisi ffmpeg (Tool Audio & Video), Tesseract dengan bahasa Inggris dan Indonesia (OCR PDF), serta pustaka untuk Baca QR dan Hapus Latar. Kontainer berjalan sebagai pengguna biasa dan memeriksa dirinya lewat `/healthz`.
 
-- **Catatan Pemakaian** ditulis ke log kontainer (`docker compose logs app`) dan ke volume `usage-logs` (`/data/logs/usage.log`).
+- **Catatan Pemakaian** ditulis ke log kontainer (`docker compose logs app`) dan ke volume `usage-logs`, satu berkas per bulan (`/data/logs/usage-2026-11.log`, dan seterusnya), disimpan paling lama satu tahun.
 - **Model Hapus Latar** diunduh sekali saat pertama dipakai, lalu disimpan di volume `model-cache`.
 - **`HOST_PORT`** mengubah port di mesin host (default `5002`).
 - **`WEB_CONCURRENCY`** mengubah jumlah worker gunicorn (default `4`; tiap worker memakai sekitar 400 MB).
@@ -85,9 +87,15 @@ Semua konfigurasi dibaca dari variabel lingkungan (atau berkas `.env`). Contoh l
 | `SSO_SCOPES` | `openid profile email` | Scope yang diminta. |
 | `ALLOWED_EMAIL_DOMAINS` | `menpan.go.id` | Domain email yang boleh masuk, dipisah koma. |
 | `SESSION_HOURS` | `8` | Lama sesi sejak masuk. |
+| `SSO_SESSION_COOKIE` | `sada_sid` | Nama cookie sesi milik SSO, dipakai saat keluar untuk mengakhiri sesi SSO. |
+| `SSO_COOKIE_DOMAIN` | induk host SSO (`.menpan.go.id`) | Domain cookie sesi SSO yang dihapus saat keluar. |
 | `DEV_LOGIN` | `false` | Mode pengembangan; hanya berlaku di `localhost`. |
-| `USAGE_LOG_FILE` | (kosong) | Berkas tambahan untuk Catatan Pemakaian. Tanpa ini, catatan hanya ke stderr. |
+| `USAGE_LOG_FILE` | (kosong) | Dasar nama berkas Catatan Pemakaian. `/data/logs/usage.log` berarti catatan ditulis ke `usage-YYYY-MM.log` di map yang sama, satu berkas per bulan; berkas sebuah bulan dihapus otomatis saat bulan ke-12 sesudahnya dimulai. Tanpa ini, catatan hanya ke stderr. |
+| `ADMIN_EMAILS` | (kosong) | Email Pengelola, dipisah koma. Pengelola dapat membuka halaman Pemakaian. Kosong berarti tidak ada yang bisa membukanya. |
 | `TRUST_PROXY` | `false` | Nyalakan kalau aplikasi berada di belakang reverse proxy atau load balancer. |
+| `TRUSTED_PROXY_IPS` | (kosong) | Alamat reverse proxy (IP atau CIDR, dipisah koma). Header `X-Forwarded-*` hanya dipercaya dari alamat ini; permintaan langsung ke port aplikasi tidak bisa memalsukan IP. Kosong berarti semua sumber dipercaya. |
+| `ESIGN_TRUST_DIR` | `./trust` | Map sertifikat tepercaya untuk Verifikasi Esign (`psre/` dan `global/`). Lihat `trust/README.md`. |
+| `ESIGN_REVOCATION_TIMEOUT` | `5` | Batas waktu (detik) saat menanyakan status pencabutan sertifikat ke penerbit. |
 
 ### Mendaftarkan client SSO
 
@@ -104,20 +112,72 @@ Setelah itu isi `SSO_CLIENT_ID` dan `SSO_CLIENT_SECRET`. Jangan pernah meng-comm
 2026-11-12 22:40:01,123 usage event=masuk user=nama@menpan.go.id tool=-
 2026-11-12 22:40:09,456 usage event=buka user=nama@menpan.go.id tool=/text/json-formatter
 2026-11-12 22:41:30,789 usage event=proses user=nama@menpan.go.id tool=/pdf/merge
+2026-11-13 09:12:44,310 usage event=proses user=pengunjung tool=/verifikasi-esign hasil=sah-psre:2
 ```
 
-`proses` dicatat untuk setiap pemrosesan yang berhasil di Tool yang bekerja di server. `buka` dicatat saat halaman Tool yang bekerja di browser dibuka.
+`proses` dicatat untuk setiap pemrosesan yang berhasil di Tool yang bekerja di server. `buka` dicatat saat halaman Tool yang bekerja di browser dibuka. Untuk Verifikasi Esign, `hasil` memuat jumlah TTE per Hasil Verifikasi (`sah-psre`, `sah-global`, `utuh`, `tidak-sah`, atau `tanpa-tte`).
+
+Pengelola melihatnya di aplikasi, di halaman **Pemakaian** (`/pengelola/pemakaian`): ringkasan 7, 30, atau 90 hari terakhir, pemakaian per hari, Tool dan Pengguna teratas, Hasil Verifikasi Esign, 50 catatan terbaru, dan unduhan CSV. Halaman itu membaca `USAGE_LOG_FILE`, jadi berkas log harus diaktifkan (di Docker sudah aktif). Halaman membaca berkas bulan yang masuk rentang waktu, paling banyak 30 MB per berkas.
+
+Cara melihatnya langsung di server Docker:
+
+```bash
+docker compose logs app | grep ' usage '                 # dari log kontainer
+docker compose exec app ls /data/logs                         # berkas per bulan
+docker compose exec app cat /data/logs/usage-2026-11.log       # satu bulan, bertahan saat kontainer dibuat ulang
+docker compose exec app sh -c 'tail -f /data/logs/usage-*.log' # memantau langsung
+```
 
 ---
 
 ## Produksi
 
+Produksi berjalan di `https://tools.menpan.go.id`: proxy openresty di 192.168.66.77 meneruskan ke server 192.168.66.142, port 5002, tempat aplikasi berjalan dengan Docker Compose di `/root/apps/toolpanrb`. Produksi mengikuti branch `main`.
+
+### Deploy
+
 ```bash
-pip install gunicorn
-gunicorn -w 4 -b 0.0.0.0:5002 --timeout 120 app:app
+git checkout main && git pull
+sh deploy.sh
 ```
 
-Jalankan di belakang HTTPS, isi `APP_URL` dengan alamat `https://`, dan nyalakan `TRUST_PROXY=true` bila memakai reverse proxy. Pastikan `DEV_LOGIN` tidak diisi.
+`deploy.sh` mengirim `main` ke repositori di server lewat SSH (server tidak mengambil kode dari GitHub), lalu menjalankan `scripts/server-deploy.sh` di server:
+
+1. Membangun image dengan versi pustaka dari `requirements.lock`.
+2. Menjalankan seluruh pengujian **di dalam image baru itu** (`scripts/test-image.sh`). Kalau gagal, kontainer lama tetap berjalan.
+3. Mengganti kontainer dan menunggu sampai sehat.
+4. Membersihkan cache build yang lebih dari 7 hari.
+
+Persiapan sekali di server: repositori di server harus berada di branch `main` dan menerima push ke branch yang sedang aktif (`git config receive.denyCurrentBranch updateInstead`).
+
+### Konfigurasi produksi
+
+Isi `.env` di server (mode 600, tidak ada di git) minimal: `SECRET_KEY`, `APP_URL=https://tools.menpan.go.id`, kredensial SSO, `ADMIN_EMAILS`, `TRUST_PROXY=true`, dan `TRUSTED_PROXY_IPS=192.168.66.77`. Pastikan `DEV_LOGIN` tidak diisi.
+
+Proxy kementerian meneruskan koneksi dengan alamat asal pengguna yang asli, jadi aplikasi sudah melihat IP pengguna tanpa header `X-Forwarded-For`. Dengan `TRUSTED_PROXY_IPS`, header itu tidak bisa dipakai untuk memalsukan IP oleh siapa pun yang mengakses port 5002 langsung.
+
+### Memperbarui pustaka
+
+Versi semua pustaka dikunci di `requirements.lock`. Untuk memperbarui: ubah versinya di berkas itu, jalankan `sh scripts/test-image.sh` setelah `docker compose build`, lalu deploy.
+
+### Pemantauan
+
+- Daftarkan `https://tools.menpan.go.id/healthz` ke sistem pemantauan kementerian. Sehat berarti jawaban 200 dengan isi `{"status": "ok"}`.
+- Di dalam kontainer, `scripts/healthcheck.py` memeriksa setiap 30 detik. Setelah 3 kegagalan, kontainer berstatus tidak sehat. Kalau gagal terus selama 15 menit, gunicorn dihentikan dan Docker menyalakan ulang kontainer. Ambang 15 menit sengaja di atas batas 10 menit satu konversi video, supaya pekerjaan Pengguna tidak ikut terbunuh.
+- Log kontainer dibatasi 3 x 10 MB.
+
+### Cadangan
+
+| Yang dicadangkan | Lokasi di server | Catatan |
+| --- | --- | --- |
+| `.env` | `/root/apps/toolpanrb/.env` | Berisi rahasia sesi dan kredensial SSO. Simpan di pengelola rahasia, bukan di penyimpanan cadangan biasa. Perbarui salinannya setiap kali isinya berubah. |
+| Catatan Pemakaian | volume Docker `toolpanrb_usage-logs` (di kontainer: `/data/logs/`) | Satu berkas per bulan. Cadangan juga harus menghapus berkas yang lebih tua dari 12 bulan, sesuai masa simpan satu tahun. |
+
+Kode tidak perlu dicadangkan karena ada di GitHub, dan sertifikat tepercaya ada di repositori (`trust/`).
+
+### Firewall
+
+Port 5002 di server masih terbuka untuk seluruh jaringan. Karena proxy meneruskan alamat asal pengguna yang asli, aturan firewall **tidak bisa** membatasi port 5002 hanya untuk alamat proxy: semua pengguna sungguhan akan ikut terblokir. Pilihan untuk tim infrastruktur: ubah proxy agar terhubung dengan alamatnya sendiri, lalu batasi port 5002 hanya untuk 192.168.66.77 (aturan di rantai `DOCKER-USER`, karena Docker melewati ufw); atau batasi port 5002 ke rentang jaringan internal yang memang memakai aplikasi ini.
 
 ---
 
@@ -177,6 +237,7 @@ Nama dan deskripsi di antarmuka sudah berbahasa Indonesia. Tabel di bawah masih 
 | **Protect PDF**    | Encrypt a PDF with user and owner passwords (AES-256)                                                   |
 | **Unlock PDF**     | Remove password protection from a PDF                                                                   |
 | **Sign PDF**       | Stamp a signature image (PNG/JPG) onto selected pages with position, width, margin, and opacity control |
+| **Verifikasi Esign** | Tool Publik. Memeriksa Tanda Tangan Elektronik (TTE) di dalam PDF: penanda tangan, waktu, penerbit sertifikat, dan keutuhan dokumen. Butuh sertifikat tepercaya di `trust/` |
 
 ### Image Tools
 
@@ -343,12 +404,16 @@ tools-panrb/
 ├── app.py                 # Aplikasi Flask dan pendaftaran blueprint
 ├── auth.py                # SSO, penjaga login, sesi, Catatan Pemakaian
 ├── catalog.py             # Daftar Kategori dan Tool (nama Indonesia + Inggris)
+├── esign_verify.py        # Mesin Verifikasi Esign (pyHanko)
+├── usage_stats.py         # Pembaca dan peringkas Catatan Pemakaian untuk halaman Pemakaian
+├── trust/                 # Sertifikat tepercaya: psre/ dan global/
 ├── routes/                # Satu berkas per Kategori
 ├── utils/file_utils.py
 ├── templates/
 │   ├── landing.html       # Landing Page (Pengunjung)
 │   ├── index.html         # Beranda (Pengguna)
 │   ├── base.html          # Kerangka: sidebar, bilah atas, menu Pengguna
+│   ├── public_base.html   # Kerangka Tool Publik bagi Pengunjung, tanpa sidebar
 │   ├── upload_tool.html   # Template bersama untuk Tool yang mengunggah berkas
 │   ├── _tool_header.html  # Judul dan deskripsi Tool dari katalog
 │   └── tools/             # Template Tool yang bekerja di browser

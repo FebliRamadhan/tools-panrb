@@ -1,3 +1,4 @@
+# Daftar pustaka langsung. Versi persisnya dikunci di requirements.lock.
 # Core
 Flask
 Pillow
@@ -15,6 +16,7 @@ sqlparse
 croniter
 jsonpath-ng
 python-dotenv
+pyHanko
 
 # Optional (app works without these, shows install message if missing)
 rembg[cpu]

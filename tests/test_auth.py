@@ -83,9 +83,16 @@ def test_semua_rute_selain_publik_terkunci(client):
     for rule in real_app.url_map.iter_rules():
         if rule.endpoint in auth.PUBLIC_ENDPOINTS or rule.arguments:
             continue
+        if rule.rule in auth.PUBLIC_TOOL_PATHS:   # Tool Publik, diuji di test_esign.py
+            continue
         for method in rule.methods & {"GET", "POST"}:
             resp = client.open(rule.rule, method=method)
             assert resp.status_code in (302, 401), (method, rule.rule, resp.status_code)
+
+
+def test_hanya_satu_tool_publik():
+    """Menambah Tool Publik adalah keputusan sadar (ADR 0002), bukan efek samping."""
+    assert auth.PUBLIC_TOOL_PATHS == {"/verifikasi-esign"}
 
 
 # ── Alur masuk ───────────────────────────────────
@@ -171,13 +178,48 @@ def test_sesi_berakhir_setelah_batas_waktu(client, fake_sso):
     assert client.post("/pdf/merge", data={}).status_code == 401
 
 
-def test_keluar_mengakhiri_sesi_dan_menuju_logout_sso(client, fake_sso):
+@pytest.fixture
+def sso_logout_calls(monkeypatch):
+    calls = []
+    monkeypatch.setattr(auth, "sso_end_session", lambda cfg, value: calls.append(value) or True)
+    return calls
+
+
+def test_keluar_kembali_ke_landing_page_bukan_ke_sso(client, fake_sso, sso_logout_calls):
+    """Alamat logout SSO hanya membalas JSON, jadi browser tidak boleh dikirim ke sana."""
     sign_in(client, fake_sso)
     resp = client.post("/logout")
-    target = urlsplit(resp.headers["Location"])
-    assert target.netloc == "sso.example.test" and target.path == "/oauth/logout"
-    assert "tools.example.test" in target.query
+    assert resp.status_code == 302 and urlsplit(resp.headers["Location"]).path == "/"
+    assert "sso.example.test" not in resp.headers["Location"]
     assert client.get("/tools").status_code == 302
+
+
+def test_keluar_mengakhiri_sesi_sso_dan_menghapus_cookienya(client, fake_sso, sso_logout_calls):
+    base = "https://tools.example.test"
+    with client.session_transaction(base_url=base) as sess:
+        sess["user"] = {"sub": "u-1", "name": "Sari Dewi", "email": "sari@menpan.go.id"}
+        sess["expires_at"] = time.time() + 3600
+    client.set_cookie("sada_sid", "sesi-sso-123", domain="tools.example.test")
+    resp = client.post("/logout", base_url=base)
+    assert sso_logout_calls == ["sesi-sso-123"]
+    cleared = [c for c in resp.headers.getlist("Set-Cookie") if c.startswith("sada_sid=;")]
+    assert len(cleared) == 1 and "Domain=example.test" in cleared[0].replace("Domain=.", "Domain=")
+
+
+def test_keluar_tanpa_cookie_sso_tidak_memanggil_sso(client, fake_sso, sso_logout_calls):
+    sign_in(client, fake_sso)
+    assert client.post("/logout").status_code == 302
+    assert sso_logout_calls == []
+
+
+def test_sso_tidak_terjangkau_tidak_menggagalkan_keluar(client, fake_sso, monkeypatch):
+    def boom(req, timeout=None):
+        raise OSError("jaringan putus")
+    monkeypatch.setattr(auth.urllib.request, "urlopen", boom)
+    sign_in(client, fake_sso)
+    client.set_cookie("sada_sid", "sesi-sso-123", domain="localhost")
+    resp = client.post("/logout")
+    assert resp.status_code == 302 and client.get("/tools").status_code == 302
 
 
 def test_keluar_hanya_lewat_post(client, fake_sso):

@@ -2,6 +2,35 @@
 
 All notable changes to **Your Everyday Tools** are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project loosely follows [Semantic Versioning](https://semver.org/).
 
+## [Tools PANRB 1.1.0] — 2026-11-13
+
+### Ditambahkan
+- **`deploy.sh`**: deploy dari laptop ke server; server membangun image, menjalankan pengujian di dalam image itu, dan hanya mengganti kontainer kalau pengujian lulus.
+- **Verifikasi Esign**, Tool Publik pertama, di `/verifikasi-esign`: memeriksa Tanda Tangan Elektronik (TTE) di dalam PDF dan dapat dipakai Pengunjung tanpa masuk. Hasil per TTE: Sah (PSrE), Sah (Penerbit Global), Utuh penerbit tidak dikenal, atau Tidak sah. Sertifikat tepercaya dibaca dari map `trust/`. Lihat ADR 0002.
+- **Sertifikat tepercaya PSrE** di `trust/psre/`: Root CA Indonesia DS G1 dan 15 sertifikat PSrE dari repositori resmi PSrE Induk (rootca.id), dengan SHA-256 yang sudah dicocokkan.
+- **Halaman Pemakaian** untuk Pengelola di `/pengelola/pemakaian`: ringkasan dan daftar Catatan Pemakaian, diagram per hari, Tool dan Pengguna teratas, serta unduhan CSV. Pengelola ditentukan lewat `ADMIN_EMAILS`.
+- Catatan Pemakaian kini mencatat Pengunjung (tanpa email dan tanpa alamat IP) dan jumlah TTE per Hasil Verifikasi.
+- **Pilihan tema terang/gelap** di Landing Page dan bilah atas aplikasi. Pilihan disimpan per browser dan dipasang sebelum halaman tampil.
+- **ODA File Converter opsional** di image Docker untuk berkas DWG: taruh paket `.deb` di `vendor/oda/` lalu bangun ulang.
+- **Deploy produksi** di server 192.168.66.142 (`/root/apps/toolpanrb`) di belakang proxy `https://tools.menpan.go.id`, dengan deploy key read-only.
+
+### Diubah
+- **Catatan Pemakaian** ditulis satu berkas per bulan dan disimpan paling lama satu tahun; berkas bulan yang lebih tua dihapus otomatis.
+- **Keamanan**: header X-Forwarded-* hanya dipercaya dari proxy di `TRUSTED_PROXY_IPS`; setiap halaman membawa Content-Security-Policy, X-Frame-Options, nosniff, Referrer-Policy, dan HSTS; versi pustaka dikunci di `requirements.lock`.
+- **Catatan dan pesan galat Tool tidak lagi menyebut program pendukung.** Catatan "FFmpeg detected" di Tool Audio & Video dan panduan pemasangan ODA di Tool CAD dihapus. Kalau program pendukung tidak ada, Pengguna melihat "Tool ini sedang tidak tersedia di server" dan rinciannya ditulis ke log server.
+- **Redesign penuh** Landing Page, Beranda, dan layar Tool: token warna OKLCH condong ke merah PANRB; merah hanya untuk aksi utama, pilihan, dan fokus.
+- **Beranda** menampilkan katalog sebagai indeks baris per Kategori, bukan 88 kartu.
+- **Tool unggah** menjadi meja kerja: catatan Tool pindah ke kolom samping di layar lebar.
+- **Landing Page** memakai tangkapan layar Beranda yang asli (terang dan gelap), indeks 11 Kategori, pita tiga janji, dan tombol masuk di penutup.
+- **Image Docker** dua tahap, berjalan sebagai pengguna biasa, dengan healthcheck `/healthz`; batas waktu gunicorn 600 detik; Catatan Pemakaian dan cache model disimpan di volume.
+
+### Diperbaiki
+- **Keluar** tidak lagi berakhir di halaman JSON milik SSO. Aplikasi mengakhiri sesi SSO dari sisi server, menghapus cookie-nya, lalu kembali ke Landing Page.
+- Tool **Audio & Video** di Docker (ffmpeg belum terpasang) dan **OCR bahasa Indonesia** (data bahasa belum ada).
+- Laci menu di ponsel tidak lagi melewati tepi layar dan tidak terjangkau fokus sebelum dibuka.
+- Kontras tepi kolom isian di Tool editor; tinggi kolom isian dan pilihan disamakan.
+- Pengujian autentikasi tidak lagi terpengaruh `.env` lokal.
+
 ## [Tools PANRB 1.0.0] — 2026-11-12
 
 Mulai dari sini proyek ini menjadi **Tools PANRB**, salinan Your Everyday Tools untuk Kementerian PANRB. Entri di bawah bagian ini adalah riwayat proyek sumber.

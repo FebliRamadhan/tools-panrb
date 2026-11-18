@@ -1,5 +1,5 @@
 import io
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF; nama modul "fitz" sudah usang
 from flask import Blueprint, render_template, request, send_file, jsonify
 from utils.file_utils import make_zip
 

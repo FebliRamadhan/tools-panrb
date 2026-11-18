@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="landing">
+{% set esign = public_tools.get('verifikasi-esign') %}
 {% macro login_action(size='', extra='') %}
     {% if sso_configured %}
     <a class="btn btn-primary {{ size }} {{ extra }}" href="{{ url_for('login', next=next_url) if next_url else url_for('login') }}">
@@ -29,6 +30,11 @@
             <img src="{{ url_for('static', filename='img/logo-panrb.png') }}" alt="" width="36" height="36">
             <span>Tools <span class="brand-accent">PANRB</span></span>
         </a>
+        {% if esign %}
+        <a class="btn btn-ghost nav-link" href="{{ esign.path }}" aria-label="{{ esign.name }}">
+            <i class="bi {{ esign.icon }}" aria-hidden="true"></i> <span>{{ esign.name }}</span>
+        </a>
+        {% endif %}
         <button type="button" class="btn btn-ghost theme-toggle" data-theme-toggle aria-label="Ganti tema" hidden>
             <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
         </button>
@@ -89,7 +95,7 @@
         <div class="container">
             <div class="index-head">
                 <h2 id="isi-title">Apa saja isinya</h2>
-                <p class="section-lead">Semua Tool terbuka setelah Anda masuk.</p>
+                <p class="section-lead">Semua Tool terbuka setelah Anda masuk; Verifikasi Esign terbuka untuk umum.</p>
                 <div class="index-figures">
                     <div><b>{{ tool_count }}</b><span>Tool</span></div>
                     <div><b>{{ tool_categories|length }}</b><span>Kategori</span></div>
@@ -107,6 +113,20 @@
         </div>
     </section>
 
+    {% if esign %}
+    <section class="landing-public" aria-labelledby="publik-title">
+        <div class="container">
+            <div>
+                <h2 id="publik-title">Verifikasi Esign, tanpa masuk</h2>
+                <p>Periksa Tanda Tangan Elektronik (TTE) pada sebuah PDF: siapa penanda tangannya, kapan, dan apakah dokumennya masih utuh.</p>
+            </div>
+            <a class="btn btn-lg" href="{{ esign.path }}">
+                <i class="bi {{ esign.icon }}" aria-hidden="true"></i> Periksa sebuah PDF
+            </a>
+        </div>
+    </section>
+    {% endif %}
+
     <section class="landing-band" aria-labelledby="janji-title">
         <div class="container">
             <h2 id="janji-title">Yang perlu Anda tahu sebelum masuk</h2>
@@ -118,7 +138,7 @@
                 </div>
                 <div class="promise">
                     <h3><i class="bi bi-person-badge-fill" aria-hidden="true"></i> Hanya untuk pegawai</h3>
-                    <p>Akses dibatasi untuk akun SSO dengan email {% for d in allowed_domains %}@{{ d }}{{ ", " if not loop.last }}{% endfor %}.</p>
+                    <p>Akses dibatasi untuk akun SSO dengan email {% for d in allowed_domains %}@{{ d }}{{ ", " if not loop.last }}{% endfor %}. Hanya Verifikasi Esign yang terbuka untuk umum.</p>
                 </div>
                 <div class="promise">
                     <h3><i class="bi bi-journal-text" aria-hidden="true"></i> Pemakaian dicatat</h3>

@@ -71,12 +71,49 @@ function appendOp(op) {
     updateDisplay();
 }
 
+// Menghitung ekspresi angka, + - * / %, dan kurung tanpa eval/Function,
+// supaya halaman tetap jalan di bawah Content-Security-Policy tanpa 'unsafe-eval'.
+function evaluateExpression(text) {
+    const tokens = text.replace(/[^0-9+\-*/.%() ]/g, "").match(/\d*\.?\d+|[+\-*/%()]/g) || [];
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const take = () => tokens[pos++];
+    function factor() {
+        const t = take();
+        if (t === "+") return factor();
+        if (t === "-") return -factor();
+        if (t === "(") {
+            const v = expr();
+            if (take() !== ")") throw new Error("Kurung tidak seimbang");
+            return v;
+        }
+        if (t === undefined || !/^\d*\.?\d+$/.test(t)) throw new Error("Ekspresi tidak lengkap");
+        return parseFloat(t);
+    }
+    function term() {
+        let v = factor();
+        while (peek() === "*" || peek() === "/" || peek() === "%") {
+            const op = take(), r = factor();
+            v = op === "*" ? v * r : op === "/" ? v / r : v % r;
+        }
+        return v;
+    }
+    function expr() {
+        let v = term();
+        while (peek() === "+" || peek() === "-") {
+            v = take() === "+" ? v + term() : v - term();
+        }
+        return v;
+    }
+    const result = expr();
+    if (pos !== tokens.length) throw new Error("Ekspresi tidak sah");
+    return result;
+}
+
 function calculate() {
     const expr = expression + currentNum;
     try {
-        // Safe evaluation using Function constructor
-        let sanitized = expr.replace(/[^0-9+\-*/.%() ]/g, "");
-        let result = Function('"use strict"; return (' + sanitized + ')')();
+        let result = evaluateExpression(expr);
         if (!isFinite(result)) throw new Error("Invalid");
         expression = expr + " =";
         currentNum = parseFloat(result.toPrecision(12)).toString();

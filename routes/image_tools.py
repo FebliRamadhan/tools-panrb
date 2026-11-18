@@ -1,5 +1,6 @@
 import io
 from flask import Blueprint, render_template, request, send_file, jsonify
+from utils.availability import unavailable
 from PIL import Image, ImageDraw, ImageFont
 from PIL.ExifTags import TAGS
 
@@ -415,7 +416,7 @@ def convert():
 @bp.route("/remove-bg", methods=["POST"])
 def remove_bg():
     if not HAS_REMBG:
-        return jsonify(error="Background removal requires the 'rembg' package. Install with: pip install rembg"), 400
+        return unavailable("paket rembg belum terpasang")
 
     files = request.files.getlist("files")
     if not files or not files[0].filename:
@@ -704,7 +705,7 @@ def animated():
 @bp.route("/ocr", methods=["POST"])
 def ocr():
     if not HAS_TESSERACT:
-        return jsonify(error="OCR requires 'pytesseract' package and Tesseract binary. Install with: pip install pytesseract, then install Tesseract from https://github.com/tesseract-ocr/tesseract"), 400
+        return unavailable("pytesseract atau program tesseract belum terpasang")
 
     files = request.files.getlist("files")
     if not files or not files[0].filename:

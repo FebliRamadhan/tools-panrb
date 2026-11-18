@@ -1,0 +1,47 @@
+{% extends ("base.html" if current_user else "public_base.html") %}
+
+{% block content %}
+<div class="tool-page has-notes">
+    {% include "_tool_header.html" %}
+
+    <aside class="tool-notes" aria-label="Catatan">
+        <p><strong>Yang diperiksa adalah Tanda Tangan Elektronik (TTE)</strong>, yaitu tanda tangan bersertifikat yang tertanam di dalam berkas PDF.</p>
+        <p>Gambar tanda tangan, paraf, atau QR yang hanya terlihat di halaman bukan TTE dan tidak dapat diverifikasi.</p>
+        <p>Unggah berkas PDF aslinya. Hasil cetak yang dipindai ulang sudah kehilangan TTE-nya.</p>
+        <p>Berkas diproses lalu langsung dibuang, tidak disimpan di server.</p>
+    </aside>
+
+    <div class="tool-work">
+        <form id="esign-form" data-endpoint="{{ url_for('esign.verify') }}">
+            <div class="upload-zone" id="upload-zone">
+                <input type="file" id="file-input" name="files" accept=".pdf"
+                    aria-label="Pilih berkas PDF" data-label-add="Ganti berkas">
+                <div class="upload-prompt" id="upload-prompt">
+                    <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                    <p id="upload-title" data-default="Seret PDF ke sini">Seret PDF ke sini</p>
+                    <span id="upload-sub">atau klik untuk memilih</span>
+                    <small>Satu berkas PDF, maksimal {{ max_mb }} MB</small>
+                </div>
+            </div>
+            <div class="file-list" id="file-list"></div>
+
+            <button type="submit" class="btn btn-primary" id="submit-btn">
+                <span class="btn-text">Periksa TTE</span>
+                <span class="btn-loading" style="display:none">
+                    <i class="bi bi-arrow-repeat spin" aria-hidden="true"></i> Memeriksa...
+                </span>
+            </button>
+        </form>
+
+        <div id="esign-error" class="result-area result-error" role="alert" hidden>
+            <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+            <span><strong>Tidak bisa diperiksa.</strong> <span id="esign-error-message"></span></span>
+        </div>
+        <div id="esign-result" class="esign-result" hidden></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/esign.js') }}"></script>
+{% endblock %}

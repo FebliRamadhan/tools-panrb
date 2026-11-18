@@ -4,6 +4,8 @@ import subprocess
 import tempfile
 from flask import Blueprint, render_template, request, send_file, jsonify
 
+from utils.availability import UNAVAILABLE, log, note_unavailable, unavailable
+
 bp = Blueprint("media", __name__)
 
 FFMPEG = shutil.which("ffmpeg")
@@ -12,37 +14,10 @@ FFPROBE = shutil.which("ffprobe")
 AUDIO_FORMATS = ["mp3", "wav", "ogg", "flac", "aac", "m4a", "opus"]
 VIDEO_FORMATS = ["mp4", "webm", "mkv", "mov", "avi"]
 
-FFMPEG_INSTALL_NOTE = (
-    '<p><strong>FFmpeg is required for this tool.</strong></p>'
-    '<details><summary>How to install FFmpeg</summary>'
-    '<p><strong>Windows:</strong> Download from '
-    '<a href="https://www.gyan.dev/ffmpeg/builds/" target="_blank">gyan.dev</a> or '
-    '<a href="https://github.com/BtbN/FFmpeg-Builds/releases" target="_blank">BtbN builds</a>, '
-    'extract, and add the <code>bin</code> folder to your PATH.</p>'
-    '<p><strong>macOS:</strong> <code>brew install ffmpeg</code></p>'
-    '<p><strong>Linux:</strong> <code>sudo apt install ffmpeg</code> (Debian/Ubuntu) '
-    'or <code>sudo dnf install ffmpeg</code> (Fedora).</p>'
-    '<p>Restart the server after installing so the new PATH is picked up.</p>'
-    '</details>'
-)
-
-
-def _ffmpeg_available_notes():
-    if FFMPEG:
-        return (
-            f'<p><i class="bi bi-check-circle-fill" style="color:#2ec4b6"></i> '
-            f'<strong>FFmpeg detected:</strong> <code>{FFMPEG}</code></p>'
-        )
-    return (
-        '<p><i class="bi bi-exclamation-triangle-fill" style="color:#ffb703"></i> '
-        '<strong>FFmpeg was not found on PATH.</strong> This tool will not work until FFmpeg is installed.</p>'
-        + FFMPEG_INSTALL_NOTE
-    )
-
-
 def _run_ffmpeg(args: list[str], timeout: int = 180):
     if not FFMPEG:
-        return None, "FFmpeg is not installed or not on PATH."
+        note_unavailable("ffmpeg tidak ditemukan di PATH")
+        return None, UNAVAILABLE
     try:
         proc = subprocess.run(
             [FFMPEG, "-y", "-hide_banner", "-loglevel", "error"] + args,
@@ -50,10 +25,11 @@ def _run_ffmpeg(args: list[str], timeout: int = 180):
         )
         if proc.returncode != 0:
             err = proc.stderr.decode("utf-8", errors="replace") or "unknown error"
-            return None, f"FFmpeg failed: {err[:500]}"
+            log.warning("ffmpeg gagal (%s): %s", request.path, err[:500])
+            return None, "Berkas tidak dapat diproses. Periksa apakah berkasnya utuh dan formatnya didukung."
         return proc, None
     except subprocess.TimeoutExpired:
-        return None, "FFmpeg timed out."
+        return None, "Pemrosesan terlalu lama dan dihentikan. Coba dengan berkas yang lebih kecil."
 
 
 def _save_upload(file_storage, tmpdir: str) -> str:
@@ -70,8 +46,7 @@ def convert_audio():
         return render_template(
             "upload_tool.html",
             title="Convert Audio",
-            description="Convert between common audio formats using FFmpeg.",
-            notes=_ffmpeg_available_notes(),
+            description="Convert between common audio formats.",
             endpoint="/media/convert-audio",
             accept=".mp3,.wav,.ogg,.flac,.aac,.m4a,.opus,.wma",
             multiple=False,
@@ -142,8 +117,7 @@ def convert_video():
         return render_template(
             "upload_tool.html",
             title="Convert Video",
-            description="Convert between common video formats using FFmpeg.",
-            notes=_ffmpeg_available_notes(),
+            description="Convert between common video formats.",
             endpoint="/media/convert-video",
             accept=".mp4,.webm,.mkv,.mov,.avi,.flv,.wmv",
             multiple=False,
@@ -203,7 +177,6 @@ def extract_audio():
             "upload_tool.html",
             title="Extract Audio",
             description="Extract the audio track from a video file.",
-            notes=_ffmpeg_available_notes(),
             endpoint="/media/extract-audio",
             accept=".mp4,.webm,.mkv,.mov,.avi,.flv,.wmv",
             multiple=False,
@@ -267,7 +240,6 @@ def trim():
             "upload_tool.html",
             title="Trim Media",
             description="Trim an audio or video file by start and end time (HH:MM:SS or seconds).",
-            notes=_ffmpeg_available_notes(),
             endpoint="/media/trim",
             accept=".mp4,.webm,.mkv,.mov,.avi,.mp3,.wav,.ogg,.flac,.m4a",
             multiple=False,
@@ -336,7 +308,6 @@ def compress_video():
             "upload_tool.html",
             title="Compress Video",
             description="Reduce video file size by re-encoding with H.264 at a chosen quality level.",
-            notes=_ffmpeg_available_notes(),
             endpoint="/media/compress-video",
             accept=".mp4,.webm,.mkv,.mov,.avi,.flv",
             multiple=False,
@@ -411,8 +382,7 @@ def video_to_gif():
             "upload_tool.html",
             title="Video to GIF",
             description="Convert a short video clip into an animated GIF.",
-            notes=_ffmpeg_available_notes()
-                + "<p><strong>Tip:</strong> keep clips under ~10 seconds — GIFs are large.</p>",
+            notes="<p><strong>Tip:</strong> keep clips under ~10 seconds — GIFs are large.</p>",
             endpoint="/media/video-to-gif",
             accept=".mp4,.webm,.mkv,.mov,.avi",
             multiple=False,
@@ -628,8 +598,7 @@ def burn_subtitles():
             "upload_tool.html",
             title="Burn Subtitles",
             description="Permanently render a subtitle file onto a video (hardsub).",
-            notes=_ffmpeg_available_notes()
-                + "<p>Upload the <strong>video</strong> as the main file, and select the <strong>.srt/.vtt</strong> file below.</p>",
+            notes="<p>Upload the <strong>video</strong> as the main file, and select the <strong>.srt/.vtt</strong> file below.</p>",
             endpoint="/media/burn-subtitles",
             accept=".mp4,.webm,.mkv,.mov,.avi",
             multiple=False,
@@ -661,7 +630,7 @@ def burn_subtitles():
         )
 
     if not FFMPEG:
-        return jsonify({"error": "FFmpeg is not installed or not on PATH."}), 400
+        return unavailable("ffmpeg tidak ditemukan di PATH")
 
     f = request.files.get("files")
     if not f:

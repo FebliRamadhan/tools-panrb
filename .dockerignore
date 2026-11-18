@@ -25,3 +25,4 @@ run.bat
 run.command
 run.sh
 !vendor/oda/README.md
+!trust/README.md
