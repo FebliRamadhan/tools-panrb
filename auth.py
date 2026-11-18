@@ -5,6 +5,7 @@ Lihat docs/adr/0001-sesi-tanpa-database.md.
 """
 
 import base64
+import ipaddress
 import hashlib
 import json
 import logging
@@ -103,6 +104,50 @@ def sso_end_session(cfg, cookie_value):
     except (urllib.error.URLError, OSError, ValueError) as exc:
         log.warning("Sesi SSO tidak bisa diakhiri: %s", exc)
         return False
+
+
+def parse_networks(value):
+    """'192.168.66.77, 10.0.0.0/8' -> daftar jaringan. Isian yang salah ditolak keras."""
+    nets = []
+    for part in (value or "").split(","):
+        part = part.strip()
+        if part:
+            try:
+                nets.append(ipaddress.ip_network(part, strict=False))
+            except ValueError:
+                raise RuntimeError("TRUSTED_PROXY_IPS berisi alamat yang tidak sah: %r" % part)
+    return nets
+
+
+class TrustedProxyFix:
+    """ProxyFix yang hanya berlaku untuk permintaan dari reverse proxy yang dikenal.
+
+    Permintaan yang datang langsung (melewati proxy) tetap dilayani, tetapi header
+    X-Forwarded-* miliknya diabaikan, jadi alamat IP dan skemanya tidak bisa dipalsukan.
+    Daftar kosong berarti semua sumber dipercaya (perilaku lama).
+    """
+
+    def __init__(self, wsgi_app, networks):
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        self.direct = wsgi_app
+        self.proxied = ProxyFix(wsgi_app, x_for=1, x_proto=1, x_host=1)
+        self.networks = list(networks)
+
+    def trusted(self, addr):
+        if not self.networks:
+            return True
+        try:
+            ip = ipaddress.ip_address((addr or "").split("%", 1)[0])
+        except ValueError:
+            return False
+        if ip.version == 6 and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        return any(ip in net for net in self.networks)
+
+    def __call__(self, environ, start_response):
+        if self.trusted(environ.get("REMOTE_ADDR")):
+            return self.proxied(environ, start_response)
+        return self.direct(environ, start_response)
 
 
 # ── PKCE ─────────────────────────────────────────
@@ -259,8 +304,13 @@ def init_auth(app):
     )
 
     if _flag("TRUST_PROXY"):
-        from werkzeug.middleware.proxy_fix import ProxyFix
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+        proxies = parse_networks(_env("TRUSTED_PROXY_IPS"))
+        if not proxies:
+            log.warning(
+                "TRUST_PROXY aktif tanpa TRUSTED_PROXY_IPS: header X-Forwarded-* dipercaya dari "
+                "siapa pun. Isi TRUSTED_PROXY_IPS dengan alamat reverse proxy."
+            )
+        app.wsgi_app = TrustedProxyFix(app.wsgi_app, proxies)
 
     if cfg["dev_login"]:
         log.warning("DEV_LOGIN aktif: siapa pun di localhost bisa masuk tanpa SSO. Jangan dipakai di produksi.")

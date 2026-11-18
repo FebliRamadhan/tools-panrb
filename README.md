@@ -93,6 +93,7 @@ Semua konfigurasi dibaca dari variabel lingkungan (atau berkas `.env`). Contoh l
 | `USAGE_LOG_FILE` | (kosong) | Berkas tambahan untuk Catatan Pemakaian. Tanpa ini, catatan hanya ke stderr. |
 | `ADMIN_EMAILS` | (kosong) | Email Pengelola, dipisah koma. Pengelola dapat membuka halaman Pemakaian. Kosong berarti tidak ada yang bisa membukanya. |
 | `TRUST_PROXY` | `false` | Nyalakan kalau aplikasi berada di belakang reverse proxy atau load balancer. |
+| `TRUSTED_PROXY_IPS` | (kosong) | Alamat reverse proxy (IP atau CIDR, dipisah koma). Header `X-Forwarded-*` hanya dipercaya dari alamat ini; permintaan langsung ke port aplikasi tidak bisa memalsukan IP. Kosong berarti semua sumber dipercaya. |
 | `ESIGN_TRUST_DIR` | `./trust` | Map sertifikat tepercaya untuk Verifikasi Esign (`psre/` dan `global/`). Lihat `trust/README.md`. |
 | `ESIGN_REVOCATION_TIMEOUT` | `5` | Batas waktu (detik) saat menanyakan status pencabutan sertifikat ke penerbit. |
 
