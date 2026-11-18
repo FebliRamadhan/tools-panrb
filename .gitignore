@@ -9,3 +9,8 @@ venv
 
 # Paket ODA File Converter (lisensi tidak mengizinkan disebar ulang)
 vendor/oda/*.deb
+
+# Deploy di server
+deploy.log
+deploy.running
+.env.bak-*

@@ -9,7 +9,10 @@ Dockerfile
 docker-compose.yml
 .dockerignore
 *.md
-.env
+# Semua berkas konfigurasi dan cadangannya (berisi rahasia), kecuali contoh.
+.env*
+!.env.example
+deploy.running
 .venv
 venv
 tests
