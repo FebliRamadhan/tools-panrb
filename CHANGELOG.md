@@ -14,6 +14,8 @@ All notable changes to **Your Everyday Tools** are documented here. The format i
 - **Deploy produksi** di server 192.168.66.142 (`/root/apps/toolpanrb`) di belakang proxy `https://tools.menpan.go.id`, dengan deploy key read-only.
 
 ### Diubah
+- **Catatan Pemakaian** ditulis satu berkas per bulan dan disimpan paling lama satu tahun; berkas bulan yang lebih tua dihapus otomatis.
+- **Keamanan**: header X-Forwarded-* hanya dipercaya dari proxy di `TRUSTED_PROXY_IPS`; setiap halaman membawa Content-Security-Policy, X-Frame-Options, nosniff, Referrer-Policy, dan HSTS; versi pustaka dikunci di `requirements.lock`.
 - **Catatan dan pesan galat Tool tidak lagi menyebut program pendukung.** Catatan "FFmpeg detected" di Tool Audio & Video dan panduan pemasangan ODA di Tool CAD dihapus. Kalau program pendukung tidak ada, Pengguna melihat "Tool ini sedang tidak tersedia di server" dan rinciannya ditulis ke log server.
 - **Redesign penuh** Landing Page, Beranda, dan layar Tool: token warna OKLCH condong ke merah PANRB; merah hanya untuk aksi utama, pilihan, dan fokus.
 - **Beranda** menampilkan katalog sebagai indeks baris per Kategori, bukan 88 kartu.

@@ -64,7 +64,7 @@ docker compose up -d --build
 
 Image sudah berisi ffmpeg (Tool Audio & Video), Tesseract dengan bahasa Inggris dan Indonesia (OCR PDF), serta pustaka untuk Baca QR dan Hapus Latar. Kontainer berjalan sebagai pengguna biasa dan memeriksa dirinya lewat `/healthz`.
 
-- **Catatan Pemakaian** ditulis ke log kontainer (`docker compose logs app`) dan ke volume `usage-logs` (`/data/logs/usage.log`).
+- **Catatan Pemakaian** ditulis ke log kontainer (`docker compose logs app`) dan ke volume `usage-logs`, satu berkas per bulan (`/data/logs/usage-2026-11.log`, dan seterusnya), disimpan paling lama satu tahun.
 - **Model Hapus Latar** diunduh sekali saat pertama dipakai, lalu disimpan di volume `model-cache`.
 - **`HOST_PORT`** mengubah port di mesin host (default `5002`).
 - **`WEB_CONCURRENCY`** mengubah jumlah worker gunicorn (default `4`; tiap worker memakai sekitar 400 MB).
@@ -90,7 +90,7 @@ Semua konfigurasi dibaca dari variabel lingkungan (atau berkas `.env`). Contoh l
 | `SSO_SESSION_COOKIE` | `sada_sid` | Nama cookie sesi milik SSO, dipakai saat keluar untuk mengakhiri sesi SSO. |
 | `SSO_COOKIE_DOMAIN` | induk host SSO (`.menpan.go.id`) | Domain cookie sesi SSO yang dihapus saat keluar. |
 | `DEV_LOGIN` | `false` | Mode pengembangan; hanya berlaku di `localhost`. |
-| `USAGE_LOG_FILE` | (kosong) | Berkas tambahan untuk Catatan Pemakaian. Tanpa ini, catatan hanya ke stderr. |
+| `USAGE_LOG_FILE` | (kosong) | Dasar nama berkas Catatan Pemakaian. `/data/logs/usage.log` berarti catatan ditulis ke `usage-YYYY-MM.log` di map yang sama, satu berkas per bulan; berkas sebuah bulan dihapus otomatis saat bulan ke-12 sesudahnya dimulai. Tanpa ini, catatan hanya ke stderr. |
 | `ADMIN_EMAILS` | (kosong) | Email Pengelola, dipisah koma. Pengelola dapat membuka halaman Pemakaian. Kosong berarti tidak ada yang bisa membukanya. |
 | `TRUST_PROXY` | `false` | Nyalakan kalau aplikasi berada di belakang reverse proxy atau load balancer. |
 | `TRUSTED_PROXY_IPS` | (kosong) | Alamat reverse proxy (IP atau CIDR, dipisah koma). Header `X-Forwarded-*` hanya dipercaya dari alamat ini; permintaan langsung ke port aplikasi tidak bisa memalsukan IP. Kosong berarti semua sumber dipercaya. |
@@ -117,14 +117,15 @@ Setelah itu isi `SSO_CLIENT_ID` dan `SSO_CLIENT_SECRET`. Jangan pernah meng-comm
 
 `proses` dicatat untuk setiap pemrosesan yang berhasil di Tool yang bekerja di server. `buka` dicatat saat halaman Tool yang bekerja di browser dibuka. Untuk Verifikasi Esign, `hasil` memuat jumlah TTE per Hasil Verifikasi (`sah-psre`, `sah-global`, `utuh`, `tidak-sah`, atau `tanpa-tte`).
 
-Pengelola melihatnya di aplikasi, di halaman **Pemakaian** (`/pengelola/pemakaian`): ringkasan 7, 30, atau 90 hari terakhir, pemakaian per hari, Tool dan Pengguna teratas, Hasil Verifikasi Esign, 50 catatan terbaru, dan unduhan CSV. Halaman itu membaca `USAGE_LOG_FILE`, jadi berkas log harus diaktifkan (di Docker sudah aktif). Berkas log tidak dirotasi; halaman membaca paling banyak 30 MB terakhir.
+Pengelola melihatnya di aplikasi, di halaman **Pemakaian** (`/pengelola/pemakaian`): ringkasan 7, 30, atau 90 hari terakhir, pemakaian per hari, Tool dan Pengguna teratas, Hasil Verifikasi Esign, 50 catatan terbaru, dan unduhan CSV. Halaman itu membaca `USAGE_LOG_FILE`, jadi berkas log harus diaktifkan (di Docker sudah aktif). Halaman membaca berkas bulan yang masuk rentang waktu, paling banyak 30 MB per berkas.
 
 Cara melihatnya langsung di server Docker:
 
 ```bash
 docker compose logs app | grep ' usage '                 # dari log kontainer
-docker compose exec app cat /data/logs/usage.log         # dari volume, bertahan saat kontainer dibuat ulang
-docker compose exec app tail -f /data/logs/usage.log     # memantau langsung
+docker compose exec app ls /data/logs                         # berkas per bulan
+docker compose exec app cat /data/logs/usage-2026-11.log       # satu bulan, bertahan saat kontainer dibuat ulang
+docker compose exec app sh -c 'tail -f /data/logs/usage-*.log' # memantau langsung
 ```
 
 ---

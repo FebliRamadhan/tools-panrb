@@ -327,7 +327,9 @@ def init_auth(app):
         usage_log.addHandler(stream)
         usage_file = _env("USAGE_LOG_FILE")
         if usage_file:
-            file_handler = logging.FileHandler(usage_file, encoding="utf-8")
+            # Satu berkas per bulan, disimpan paling lama satu tahun (usage_stats).
+            from usage_stats import MonthlyUsageHandler
+            file_handler = MonthlyUsageHandler(usage_file)
             file_handler.setFormatter(fmt)
             usage_log.addHandler(file_handler)
     app.config["USAGE_LOG_FILE"] = _env("USAGE_LOG_FILE")

@@ -141,3 +141,40 @@ def test_tanpa_berkas_log_halaman_menjelaskan(client, monkeypatch):
     login(client, "kepala@menpan.go.id")
     html = client.get("/pengelola/pemakaian").get_data(as_text=True)
     assert "USAGE_LOG_FILE" in html and "Belum ada" in html
+
+
+# ── Berkas per bulan dan masa simpan ─────────────
+
+def test_catatan_ditulis_per_bulan_dan_dibaca_lintas_berkas(tmp_path):
+    import logging
+    base = str(tmp_path / "usage.log")
+    handler = stats.MonthlyUsageHandler(base)
+    handler.setFormatter(logging.Formatter("%(asctime)s usage %(message)s"))
+    for when, user in [(datetime.datetime(2026, 10, 31, 12, tzinfo=stats.WIB), "a@menpan.go.id"),
+                       (datetime.datetime(2026, 11, 2, 9, tzinfo=stats.WIB), "b@menpan.go.id")]:
+        rec = logging.LogRecord("usage", logging.INFO, __file__, 0,
+                                "event=proses user=%s tool=/pdf/merge" % user, None, None)
+        rec.created = when.timestamp()
+        handler.emit(rec)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["usage-2026-10.log", "usage-2026-11.log"]
+    (tmp_path / "usage.log").write_text(line(datetime.datetime(2026, 10, 1, 8, tzinfo=stats.WIB),
+                                             "proses", "lama@menpan.go.id", "/pdf/split") + "\n")
+    events = stats.read_events(base)
+    assert [e["user"] for e in events] == ["lama@menpan.go.id", "a@menpan.go.id", "b@menpan.go.id"]
+    since = datetime.datetime(2026, 11, 1, tzinfo=stats.WIB)
+    assert [e["user"] for e in stats.read_events(base, since=since)] == ["b@menpan.go.id"]
+
+
+def test_berkas_lebih_dari_setahun_dihapus(tmp_path):
+    import os
+    base = str(tmp_path / "usage.log")
+    for name in ("usage-2025-11.log", "usage-2025-12.log", "usage-2026-11.log", "lain-2020-01.log"):
+        (tmp_path / name).write_text("x\n")
+    legacy = tmp_path / "usage.log"
+    legacy.write_text("x\n")
+    old = datetime.datetime(2025, 10, 15, tzinfo=stats.WIB).timestamp()
+    os.utime(legacy, (old, old))
+    removed = stats.purge_old(base, now=datetime.datetime(2026, 11, 18, tzinfo=stats.WIB))
+    assert sorted(os.path.basename(p) for p in removed) == ["usage-2025-11.log", "usage.log"]
+    # Desember 2025 sampai November 2026 (12 bulan) tetap ada; berkas lain tidak disentuh.
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["lain-2020-01.log", "usage-2025-12.log", "usage-2026-11.log"]

@@ -7,13 +7,15 @@ auth.record_usage dengan format
 """
 
 import datetime
+import glob
+import logging
 import os
 import re
 from collections import Counter, defaultdict
 
 from catalog import TOOLS_BY_PATH
 
-# Berkas log tidak dirotasi; yang dibaca hanya bagian akhirnya.
+# Batas baca per berkas; yang dibaca hanya bagian akhirnya.
 MAX_READ_BYTES = 30 * 1024 * 1024
 PERIODS = (7, 30, 90)
 
@@ -57,10 +59,86 @@ def parse_line(line):
     }
 
 
-def read_events(path, since=None):
-    """Baca peristiwa dari berkas log, urut waktu. Berkas yang tidak ada = kosong."""
-    if not path or not os.path.isfile(path):
+# ── Berkas per bulan dan masa simpan ─────────────
+# USAGE_LOG_FILE=/data/logs/usage.log berarti catatan ditulis ke
+# /data/logs/usage-2026-11.log, usage-2026-12.log, dan seterusnya (bulan WIB).
+# Berkas sebuah bulan dihapus saat bulan ke-12 sesudahnya dimulai, jadi tidak
+# ada catatan yang disimpan lebih dari satu tahun (CONTEXT.md, Catatan Pemakaian).
+KEEP_MONTHS = 12
+_MONTH_FILE = re.compile(r"-(\d{4})-(\d{2})\.log$")
+
+
+def month_file(base, when):
+    stem, ext = os.path.splitext(base)
+    return "%s-%04d-%02d%s" % (stem, when.year, when.month, ext or ".log")
+
+
+def usage_files(base):
+    """Berkas Catatan Pemakaian, urut waktu: berkas lama tanpa bulan (kalau ada), lalu per bulan."""
+    if not base:
         return []
+    stem, ext = os.path.splitext(base)
+    monthly = sorted(
+        p for p in glob.glob(glob.escape(stem) + "-[0-9][0-9][0-9][0-9]-[0-9][0-9]" + (ext or ".log"))
+        if _MONTH_FILE.search(p)
+    )
+    return ([base] if os.path.isfile(base) else []) + monthly
+
+
+def _month_index(year, month):
+    return year * 12 + month - 1
+
+
+def purge_old(base, now=None):
+    """Hapus berkas bulan yang sudah lewat masa simpan. Mengembalikan daftar yang dihapus."""
+    now = now or datetime.datetime.now(WIB)
+    oldest_kept = _month_index(now.year, now.month) - (KEEP_MONTHS - 1)
+    removed = []
+    for path in usage_files(base):
+        m = _MONTH_FILE.search(path)
+        if m:
+            month = _month_index(int(m.group(1)), int(m.group(2)))
+        else:  # berkas lama tanpa bulan: dinilai dari waktu terakhir ditulis
+            try:
+                written = datetime.datetime.fromtimestamp(os.path.getmtime(path), WIB)
+            except OSError:
+                continue
+            month = _month_index(written.year, written.month)
+        if month < oldest_kept:
+            try:
+                os.remove(path)
+                removed.append(path)
+            except FileNotFoundError:
+                pass  # pekerja lain sudah menghapusnya
+    return removed
+
+
+class MonthlyUsageHandler(logging.Handler):
+    """Menulis Catatan Pemakaian ke satu berkas per bulan dan menghapus yang lewat masa simpan.
+
+    Aman dipakai beberapa proses pekerja sekaligus: setiap baris ditulis dalam
+    mode tambah (append) lalu berkas ditutup lagi.
+    """
+
+    def __init__(self, base):
+        super().__init__()
+        self.base = base
+        self._month = None
+
+    def emit(self, record):
+        try:
+            when = datetime.datetime.fromtimestamp(record.created, WIB)
+            if self._month != (when.year, when.month):
+                self._month = (when.year, when.month)
+                purge_old(self.base, when)
+            line = self.format(record) + "\n"
+            with open(month_file(self.base, when), "a", encoding="utf-8") as fh:
+                fh.write(line)
+        except Exception:
+            self.handleError(record)
+
+
+def _read_file(path, since):
     events = []
     with open(path, "rb") as fh:
         size = fh.seek(0, os.SEEK_END)
@@ -71,6 +149,25 @@ def read_events(path, since=None):
             event = parse_line(raw.decode("utf-8", "replace"))
             if event and (since is None or event["waktu"] >= since):
                 events.append(event)
+    return events
+
+
+def read_events(path, since=None):
+    """Baca peristiwa dari semua berkas Catatan Pemakaian, urut waktu.
+
+    `path` adalah USAGE_LOG_FILE. Berkas bulan yang seluruhnya sebelum `since` dilewati.
+    """
+    events = []
+    first_month = _month_index(since.year, since.month) if since else None
+    for f in usage_files(path):
+        m = _MONTH_FILE.search(f)
+        if m and first_month is not None and _month_index(int(m.group(1)), int(m.group(2))) < first_month:
+            continue
+        try:
+            events.extend(_read_file(f, since))
+        except OSError:
+            continue
+    events.sort(key=lambda e: e["waktu"])
     return events
 
 
