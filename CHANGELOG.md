@@ -2,6 +2,18 @@
 
 All notable changes to **Your Everyday Tools** are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project loosely follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Diubah
+- **Warna dan huruf kini mengikuti INA Digital Design System (IDDS), brand INAgov.** Token di `static/css/style.css` disalin dari `@idds/styles` 1.6.42:
+  - **Aksen:** biru INAgov `#196BCD` menggantikan merah PANRB. Di tema gelap, teks aksen memakai `#629CEF`, warna wordmark INAgov.
+  - **Netral:** tangga Neutral IDDS untuk latar, teks, dan garis.
+  - **Status:** keluarga Green/Orange/Red/Blue IDDS.
+  - **Huruf:** **Inter** menggantikan huruf sistem. Inter di-host sendiri di `static/vendor/inter/` (subset latin dan latin-ext, OFL-1.1), karena CSP `font-src 'self'` dan intranet tanpa host font luar.
+
+  Penyimpangan dari IDDS hanya demi kontras 4.5:1 dan ditandai "≠ IDDS" di berkas itu. Logo PANRB tidak berubah.
+- **Tangkapan Beranda di Landing Page** dibuat ulang dengan tema baru (terang dan gelap), dengan staging yang sama: pengguna fiktif "Pegawai Contoh", 1120×820 @2x.
+
 ## [Tools PANRB 1.1.0] — 2026-11-13
 
 ### Ditambahkan
