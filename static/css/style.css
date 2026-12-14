@@ -1,16 +1,40 @@
 /* Hallmark · shape: app screen (Beranda, Tool) + Stage page (Landing) · genre: modern-minimal · theme: brand · redesign: full
- * paper: oklch(98.2% 0.004 25) · accent: oklch(50.5% 0.172 25) · display: system sans · body: system sans · hero: Stage (/) · nav: edge-aligned, wordmark and one action · footer: colophon · signature: the real Beranda, captured, in the hero
- * axes: light/grotesk-sans/chromatic-red · posture: restrained · contrast: pass · fold: pass · modes: light+dark · v2.0.0 */
+ * paper: #F8F8F7 (IDDS neutral-50) · accent: #196BCD (IDDS INAgov primary) · display: Inter · body: Inter (self-hosted) · hero: Stage (/) · nav: edge-aligned, wordmark and one action · footer: colophon · signature: the real Beranda, captured, in the hero
+ * axes: light/grotesk-sans/chromatic-blue · posture: restrained · contrast: pass · fold: pass · modes: light+dark · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, a Stage hero is common; it carries the real product capture instead of a logo and two counts */
-/* Hallmark · waive 1 · system sans on --font-display, every head at one family · the PANRB app runs on the ministry intranet with no outside font host, and the logo carries the brand */
+/* Hallmark · waive 1 · Inter on --font-display, every head at one family · IDDS names Inter as its only typeface; served from static/vendor/inter because the intranet has no outside font host (CSP font-src 'self') */
 /* Hallmark · dismissed F4 · one filled primary per screen; .btn-success shows only after a result and .btn-small is an outlined quiet control */
 /* Hallmark · dismissed F7 · the shared recipe is the form-field family (inputs, selects, textareas), one box by role on purpose */
 /* Hallmark · dismissed 25 · .landing-close p is one sentence, a lede-length line beside its action */
 
+/* ── Huruf ────────────────────────────────────────
+   Inter, satu-satunya keluarga huruf INA Digital Design System (IDDS). Di-host
+   sendiri: CSP `font-src 'self'` dan intranet tanpa host font luar. Dua subset
+   variabel (latin, latin-ext) dari @fontsource-variable/inter 5.3.2, OFL-1.1. */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../vendor/inter/inter-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../vendor/inter/inter-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* ── Tokens ───────────────────────────────────────
-   Netral bertinta ke merah PANRB (hue 25). Merah hanya untuk aksi utama,
-   pilihan aktif, dan fokus. Nama lama (--text-light, --danger, …) tetap ada
-   sebagai alias karena dipakai template Tool dan skrip. */
+   INA Digital Design System (IDDS), brand INAgov, disalin dari
+   @idds/styles 1.6.42 (dist/base.css). Netral = tangga Neutral IDDS; biru
+   INAgov hanya untuk aksi utama, pilihan aktif, dan fokus. Status memakai
+   keluarga Green/Orange/Red/Blue IDDS. Penyimpangan dari IDDS hanya demi
+   kontras 4.5:1 dan ditandai "≠ IDDS". Nama lama (--text-light, --danger, …)
+   tetap ada sebagai alias karena dipakai template Tool dan skrip. */
 :root {
     color-scheme: light dark;
 
@@ -40,54 +64,58 @@
     --control: 40px;           /* tinggi kontrol aplikasi; 44px di layar sentuh */
     --control-s: 32px;
     --tap: var(--control);
-    --radius: 8px;
-    --radius-sm: 6px;
-    --radius-xs: 4px;
+    --radius: 8px;             /* IDDS --ina-radius-lg: kartu, input, tombol */
+    --radius-sm: 6px;          /* IDDS --ina-radius-md */
+    --radius-xs: 4px;          /* IDDS --ina-radius-base */
 
-    --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-display: var(--font-body);
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
     /* Warna, tema terang */
-    --color-paper: oklch(98.2% 0.004 25);
-    --color-paper-2: oklch(95.6% 0.006 25);
-    --color-paper-3: oklch(92.4% 0.008 25);
-    --color-surface: oklch(99.6% 0.002 25);
-    --color-ink: oklch(21% 0.012 25);
-    --color-ink-2: oklch(36% 0.012 25);
-    --color-muted: oklch(47% 0.012 25);
-    --color-rule: oklch(90% 0.008 25);
-    --color-field: oklch(60% 0.012 25);
-    --color-accent: oklch(50.5% 0.172 25);
-    --color-accent-hover: oklch(44.5% 0.16 25);
-    --color-accent-ink: oklch(99% 0.004 25);
-    --color-accent-text: oklch(48% 0.17 25);
-    --color-accent-soft: oklch(95% 0.024 25);
-    --color-focus: oklch(52% 0.2 25);
+    --color-paper: #F8F8F7;          /* neutral-50, --ina-background-secondary */
+    --color-paper-2: #F2F2F2;        /* neutral-100, --ina-background-tertiary */
+    --color-paper-3: #E5E5E5;        /* neutral-200 */
+    --color-surface: #FFFFFF;        /* --ina-background-primary */
+    --color-ink: #1F1F1F;            /* --ina-content-primary */
+    --color-ink-2: #404040;          /* neutral-700 */
+    --color-muted: #525252;          /* --ina-content-secondary, 7.3:1 di atas paper */
+    --color-rule: #E5E5E5;           /* --ina-stroke-primary */
+    --color-field: #737373;          /* --ina-stroke-secondary, ≥3:1 untuk tepi input */
+    --color-accent: #196BCD;         /* INAgov --ina-primary-primary, label putih 5.2:1 */
+    --color-accent-hover: #0956C3;   /* INAgov primary-500 */
+    --color-accent-ink: #FFFFFF;
+    --color-accent-text: #196BCD;    /* 4.9:1 di atas paper */
+    /* ≠ IDDS: navigasi terpilih IDDS memakai primary-25 (#F6F9FF), tak terbedakan
+       dari putih. -50 tetap tipis, dan teks aksen di atasnya 4.8:1. */
+    --color-accent-soft: #EFF5FD;
+    --color-focus: #196BCD;
 
-    --color-success: oklch(46% 0.09 175);
-    --color-success-fill: oklch(46% 0.09 175);
-    --color-success-fill-hover: oklch(40% 0.085 175);
-    --color-success-soft: oklch(95.5% 0.025 175);
-    --color-danger: oklch(42% 0.15 25);
-    --color-danger-soft: oklch(95% 0.028 25);
-    --color-danger-rule: oklch(78% 0.08 25);
-    --color-warning: oklch(60% 0.13 70);
-    --color-warning-soft: oklch(96.5% 0.04 90);
-    --color-warning-ink: oklch(37% 0.07 75);
-    --color-info: oklch(50% 0.11 245);
-    --color-info-soft: oklch(95% 0.025 245);
-    --color-add-soft: oklch(94% 0.045 150);
-    --color-del-soft: oklch(93.5% 0.035 20);
+    --color-success: #288034;        /* green-600, --ina-positive-600 */
+    --color-success-fill: #288034;
+    --color-success-fill-hover: #1B561A;
+    --color-success-soft: #EDFDED;   /* green-100 */
+    --color-danger: #D50B0B;         /* red-600, 5.4:1 */
+    --color-danger-soft: #FDEDED;    /* red-100 */
+    --color-danger-rule: #F02D2D;    /* red-500, tepi Alert critical IDDS */
+    /* ≠ IDDS: alias warning IDDS bernilai kuning (#EEBB04, 1.8:1 di atas putih),
+       padahal ia dipakai sebagai warna teks. Keluarga Orange IDDS, tangga -600. */
+    --color-warning: #C15100;
+    --color-warning-soft: #FFF5EB;   /* orange-100 */
+    --color-warning-ink: #562501;    /* orange-700 */
+    --color-info: #0968F6;           /* blue-500, "Panduan" */
+    --color-info-soft: #ECF3FE;      /* blue-100 */
+    --color-add-soft: #E0FAE0;       /* green-200 */
+    --color-del-soft: #FFE0E0;       /* red-200 */
 
     --color-logo-plate: transparent;
-    --color-overlay: oklch(18% 0.01 25 / 0.45);
-    --color-toast: oklch(21% 0.012 25);
-    --color-toast-ink: oklch(97% 0.004 25);
-    --color-toast-error: oklch(42% 0.15 25);
-    --color-code-tint: oklch(60% 0.1 80 / 0.12);
+    --color-overlay: rgba(31, 31, 31, 0.48);   /* --ina-background-overlay */
+    --color-toast: #1F1F1F;
+    --color-toast-ink: #F2F2F2;
+    --color-toast-error: #D50B0B;
+    --color-code-tint: rgba(238, 187, 4, 0.12);
     --color-sample: oklch(55% 0.2 270);   /* warna contoh awal Tool Konversi Warna */
-    --shadow-raised: 0 1px 2px oklch(20% 0.01 25 / 0.06);
+    --shadow-raised: 0 1px 2px 0 rgba(0, 0, 0, 0.05);   /* --ina-shadow-sm */
     --shadow-drawer: 0 0 0 1px var(--color-rule);
 
     /* Alias nama lama */
@@ -128,82 +156,86 @@
 /* Tema gelap dipilih Pengguna lewat tombol. */
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --color-paper: oklch(16% 0.008 25);
-    --color-paper-2: oklch(19.5% 0.009 25);
-    --color-paper-3: oklch(24% 0.01 25);
-    --color-surface: oklch(20.5% 0.009 25);
-    --color-ink: oklch(94% 0.006 25);
-    --color-ink-2: oklch(84% 0.008 25);
-    --color-muted: oklch(73% 0.01 25);
-    --color-rule: oklch(29% 0.01 25);
-    --color-field: oklch(56% 0.012 25);
-    --color-accent: oklch(52% 0.18 25);
-    --color-accent-hover: oklch(57% 0.18 25);
-    --color-accent-ink: oklch(98.5% 0.004 25);
-    --color-accent-text: oklch(75% 0.13 22);
-    --color-accent-soft: oklch(27% 0.05 25);
-    --color-focus: oklch(75% 0.14 22);
-    --color-success: oklch(80% 0.1 175);
-    --color-success-fill: oklch(46% 0.09 175);
-    --color-success-fill-hover: oklch(51% 0.09 175);
-    --color-success-soft: oklch(26% 0.04 175);
-    --color-danger: oklch(82% 0.09 22);
-    --color-danger-soft: oklch(26% 0.05 25);
-    --color-danger-rule: oklch(42% 0.09 25);
-    --color-warning: oklch(80% 0.13 75);
-    --color-warning-soft: oklch(26% 0.04 85);
-    --color-warning-ink: oklch(90% 0.05 85);
-    --color-info: oklch(78% 0.1 245);
-    --color-info-soft: oklch(26% 0.045 245);
-    --color-add-soft: oklch(28% 0.05 150);
-    --color-del-soft: oklch(29% 0.06 20);
-    --color-logo-plate: oklch(96% 0.004 25);
-    --color-overlay: oklch(5% 0.005 25 / 0.6);
-    --color-toast: oklch(94% 0.006 25);
-    --color-toast-ink: oklch(19% 0.01 25);
-    --color-toast-error: oklch(82% 0.09 22);
-    --color-code-tint: oklch(85% 0.06 85 / 0.14);
+    --color-paper: #050505;          /* neutral-1000 */
+    --color-paper-2: #1F1F1F;        /* neutral-800, --ina-background-secondary */
+    --color-paper-3: #2B2B2B;
+    --color-surface: #141414;        /* neutral-900, --ina-background-primary */
+    --color-ink: #FFFFFF;            /* --ina-content-primary */
+    --color-ink-2: #D4D4D4;          /* neutral-300 */
+    --color-muted: #A3A3A3;          /* --ina-content-secondary, 7.3:1 di atas surface */
+    --color-rule: #404040;           /* --ina-stroke-primary */
+    --color-field: #737373;          /* ≥3:1 di atas surface */
+    --color-accent: #196BCD;         /* --ina-primary-primary, label putih 5.2:1 */
+    --color-accent-hover: #0956C3;
+    --color-accent-ink: #FFFFFF;
+    /* ≠ IDDS: -400 hanya 3.5:1 di atas #141414; teks aksen memakai -300,
+       warna wordmark INAgov (6.6:1). */
+    --color-accent-text: #629CEF;
+    --color-accent-soft: #15273D;    /* -400 22% di atas surface */
+    --color-focus: #629CEF;
+    --color-success: #4CE160;        /* green-400 */
+    --color-success-fill: #288034;
+    --color-success-fill-hover: #1B561A;
+    --color-success-soft: #14261A;
+    --color-danger: #FF5C5C;         /* red-400 */
+    --color-danger-soft: #2E1515;
+    --color-danger-rule: #C43A3A;   /* ≥3:1 di atas surface */
+    --color-warning: #FF8806;        /* orange-400 */
+    --color-warning-soft: #2A1C0C;
+    --color-warning-ink: #FFC382;    /* orange-300 */
+    --color-info: #84B4FB;           /* blue-300 */
+    --color-info-soft: #13223A;
+    --color-add-soft: #173019;
+    --color-del-soft: #361717;
+    --color-logo-plate: #F2F2F2;
+    --color-overlay: rgba(5, 5, 5, 0.6);
+    --color-toast: #F2F2F2;
+    --color-toast-ink: #1F1F1F;
+    --color-toast-error: #FF5C5C;
+    --color-code-tint: rgba(255, 204, 20, 0.14);
     --shadow-raised: 0 0 0 1px var(--color-rule);
 }
 
 /* Tema gelap mengikuti perangkat, selama Pengguna belum memilih. */
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
-        --color-paper: oklch(16% 0.008 25);
-        --color-paper-2: oklch(19.5% 0.009 25);
-        --color-paper-3: oklch(24% 0.01 25);
-        --color-surface: oklch(20.5% 0.009 25);
-        --color-ink: oklch(94% 0.006 25);
-        --color-ink-2: oklch(84% 0.008 25);
-        --color-muted: oklch(73% 0.01 25);
-        --color-rule: oklch(29% 0.01 25);
-        --color-field: oklch(56% 0.012 25);
-        --color-accent: oklch(52% 0.18 25);
-        --color-accent-hover: oklch(57% 0.18 25);
-        --color-accent-ink: oklch(98.5% 0.004 25);
-        --color-accent-text: oklch(75% 0.13 22);
-        --color-accent-soft: oklch(27% 0.05 25);
-        --color-focus: oklch(75% 0.14 22);
-        --color-success: oklch(80% 0.1 175);
-        --color-success-fill: oklch(46% 0.09 175);
-        --color-success-fill-hover: oklch(51% 0.09 175);
-        --color-success-soft: oklch(26% 0.04 175);
-        --color-danger: oklch(82% 0.09 22);
-        --color-danger-soft: oklch(26% 0.05 25);
-        --color-danger-rule: oklch(42% 0.09 25);
-        --color-warning: oklch(80% 0.13 75);
-        --color-warning-soft: oklch(26% 0.04 85);
-        --color-warning-ink: oklch(90% 0.05 85);
-        --color-info: oklch(78% 0.1 245);
-        --color-info-soft: oklch(26% 0.045 245);
-        --color-add-soft: oklch(28% 0.05 150);
-        --color-del-soft: oklch(29% 0.06 20);
-        --color-logo-plate: oklch(96% 0.004 25);
-        --color-overlay: oklch(5% 0.005 25 / 0.6);
-        --color-toast: oklch(94% 0.006 25);
-        --color-toast-ink: oklch(19% 0.01 25);
-        --color-toast-error: oklch(82% 0.09 22);
-        --color-code-tint: oklch(85% 0.06 85 / 0.14);
+        --color-paper: #050505;          /* neutral-1000 */
+        --color-paper-2: #1F1F1F;        /* neutral-800, --ina-background-secondary */
+        --color-paper-3: #2B2B2B;
+        --color-surface: #141414;        /* neutral-900, --ina-background-primary */
+        --color-ink: #FFFFFF;            /* --ina-content-primary */
+        --color-ink-2: #D4D4D4;          /* neutral-300 */
+        --color-muted: #A3A3A3;          /* --ina-content-secondary, 7.3:1 di atas surface */
+        --color-rule: #404040;           /* --ina-stroke-primary */
+        --color-field: #737373;          /* ≥3:1 di atas surface */
+        --color-accent: #196BCD;         /* --ina-primary-primary, label putih 5.2:1 */
+        --color-accent-hover: #0956C3;
+        --color-accent-ink: #FFFFFF;
+        /* ≠ IDDS: -400 hanya 3.5:1 di atas #141414; teks aksen memakai -300,
+           warna wordmark INAgov (6.6:1). */
+        --color-accent-text: #629CEF;
+        --color-accent-soft: #15273D;    /* -400 22% di atas surface */
+        --color-focus: #629CEF;
+        --color-success: #4CE160;        /* green-400 */
+        --color-success-fill: #288034;
+        --color-success-fill-hover: #1B561A;
+        --color-success-soft: #14261A;
+        --color-danger: #FF5C5C;         /* red-400 */
+        --color-danger-soft: #2E1515;
+        --color-danger-rule: #C43A3A;   /* ≥3:1 di atas surface */
+        --color-warning: #FF8806;        /* orange-400 */
+        --color-warning-soft: #2A1C0C;
+        --color-warning-ink: #FFC382;    /* orange-300 */
+        --color-info: #84B4FB;           /* blue-300 */
+        --color-info-soft: #13223A;
+        --color-add-soft: #173019;
+        --color-del-soft: #361717;
+        --color-logo-plate: #F2F2F2;
+        --color-overlay: rgba(5, 5, 5, 0.6);
+        --color-toast: #F2F2F2;
+        --color-toast-ink: #1F1F1F;
+        --color-toast-error: #FF5C5C;
+        --color-code-tint: rgba(255, 204, 20, 0.14);
         --shadow-raised: 0 0 0 1px var(--color-rule);
     }
 }
